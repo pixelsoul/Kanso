@@ -1,4 +1,4 @@
-# Kanban
+# Kanso
 
 A self-hosted Kanban board. Projects hold boards, and every board in a project shares its labels.
 
