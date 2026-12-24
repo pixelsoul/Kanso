@@ -1,24 +1,15 @@
 import Link from "next/link"
 import type { BoardSummary } from "../queries"
-import { BoardPreview } from "./board-preview"
+import { BoardProgress } from "./board-progress"
 
 export function BoardTile({ board }: { board: BoardSummary }) {
-  const openCards = board.columns
-    .filter((column) => !column.isDone)
-    .reduce((sum, column) => sum + column.cardCount, 0)
-
   return (
     <Link
       href={`/boards/${board.id}`}
-      className="grid h-full grid-cols-1 content-start gap-4 rounded-xl border bg-background p-4 transition-colors hover:bg-muted"
+      className="grid h-full min-h-40 grid-cols-1 content-between gap-8 rounded-2xl border bg-card p-6 transition-colors hover:bg-muted"
     >
-      <BoardPreview columns={board.columns} />
-      <span className="grid grid-cols-1 gap-0.5 px-1 pb-1">
-        <span className="truncate font-medium">{board.name}</span>
-        <span className="text-xs text-muted-foreground">
-          {openCards === 0 ? "No" : openCards} open {openCards === 1 ? "card" : "cards"}
-        </span>
-      </span>
+      <span className="truncate text-lg font-medium">{board.name}</span>
+      <BoardProgress columns={board.columns} />
     </Link>
   )
 }

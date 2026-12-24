@@ -30,7 +30,7 @@ async function ProjectContent({ params }: Pick<Props, "params">) {
   const boards = await listBoardSummaries([project.id])
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-page py-8 sm:py-12">
+    <div className="flex w-full flex-col gap-8 px-page py-8 sm:py-12">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-4">
         <h1 className="min-w-0 truncate text-3xl font-semibold">{project.name}</h1>
         <div className="flex flex-wrap gap-3">

@@ -26,15 +26,31 @@ async function Home() {
   ])
   const hasProjects = projects.length > 0
 
-  return (
-    <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-page py-8 sm:py-12">
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[2fr_3fr]">
-        <Greeting name={user.name} hasProjects={hasProjects} />
-        {hasProjects && <YourWork cards={assignedCards} />}
+  if (!hasProjects) {
+    return (
+      <div className="px-page py-8 sm:py-12">
+        <Greeting name={user.name} hasProjects={false} />
       </div>
-      {projects.map((project) => (
-        <ProjectSection key={project.id} project={project} />
-      ))}
+    )
+  }
+
+  return (
+    // Wide screens show the user's work in a sidebar that scrolls by itself. On phones the wrapper
+    // of the other two parts disappears, so the work can sit between them.
+    <div className="flex flex-col lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_26rem]">
+      <div className="contents lg:relative lg:block lg:overflow-y-auto">
+        <div className="px-page py-8 sm:py-12">
+          <Greeting name={user.name} hasProjects />
+        </div>
+        <div className="order-1 grid grid-cols-[repeat(auto-fit,minmax(min(100%,72rem),1fr))] gap-x-12 gap-y-14 px-page py-8 lg:pt-0 lg:pb-12">
+          {projects.map((project) => (
+            <ProjectSection key={project.id} project={project} />
+          ))}
+        </div>
+      </div>
+      <aside className="relative max-h-96 shrink-0 overflow-y-auto border-y bg-lane px-page py-8 lg:max-h-none lg:border-y-0 lg:border-l lg:px-6 2xl:px-8">
+        <YourWork cards={assignedCards} />
+      </aside>
     </div>
   )
 }

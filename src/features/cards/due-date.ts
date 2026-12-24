@@ -15,10 +15,6 @@ export function describeDueDate(dueDate: string, isDone: boolean, now = new Date
   }
 }
 
-/** Also true for days that have passed. */
-export const isDueWithin = (dueDate: string, days: number, now: Date) =>
-  differenceInCalendarDays(parseISO(dueDate), now) <= days
-
 function getStatus(daysLeft: number, isDone: boolean): DueStatus {
   if (isDone) return "done"
   if (daysLeft < 0) return "overdue"

@@ -65,7 +65,7 @@ export async function listBoardSummaries(projectIds: string[]) {
       columns: { id: true, name: true, projectId: true },
       with: {
         columns: {
-          columns: { id: true, color: true, isDone: true },
+          columns: { id: true, name: true, color: true },
           orderBy: asc(boardColumn.position),
         },
       },

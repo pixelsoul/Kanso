@@ -9,7 +9,7 @@ export function BoardList({ projectId, boards }: BoardListProps) {
   return (
     <ul
       aria-label="Boards"
-      className="grid grid-cols-1 gap-5 sm:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]"
+      className="grid grid-cols-1 gap-5 sm:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] 2xl:grid-cols-[repeat(auto-fill,minmax(22rem,1fr))]"
     >
       {boards.map((board) => (
         <li key={board.id}>
