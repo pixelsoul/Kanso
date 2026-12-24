@@ -1,0 +1,13 @@
+import { z } from "zod"
+import { requiredText } from "@/lib/validation"
+
+const name = requiredText("Name", 80)
+const boardId = z.uuid()
+
+export const createBoardSchema = z.object({ projectId: z.uuid(), name })
+export const updateBoardSchema = z.object({
+  boardId,
+  name: name.optional(),
+  showDescriptions: z.boolean().optional(),
+})
+export const deleteBoardSchema = z.object({ boardId })

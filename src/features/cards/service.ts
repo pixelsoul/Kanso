@@ -1,0 +1,93 @@
+import { asc, eq, sql } from "drizzle-orm"
+import type { z } from "zod"
+import { db, type Transaction } from "@/db"
+import { boardColumn, card, cardLabel, project } from "@/db/schema"
+import {
+  requireAssigneeInProject,
+  requireCard,
+  requireColumn,
+  requireLabelsInProject,
+} from "@/features/projects/access"
+import { NotFoundError } from "@/lib/errors"
+import { positionAtEnd, positionAtStart, positionBefore } from "@/lib/position"
+import type {
+  createCardSchema,
+  deleteCardSchema,
+  moveCardSchema,
+  updateCardSchema,
+} from "./schemas"
+
+/** Locks the column, so two people dropping cards into it at once can't get the same position. */
+async function lockSiblings(tx: Transaction, columnId: string) {
+  await tx
+    .select({ id: boardColumn.id })
+    .from(boardColumn)
+    .where(eq(boardColumn.id, columnId))
+    .for("update")
+  return tx
+    .select({ id: card.id, position: card.position })
+    .from(card)
+    .where(eq(card.columnId, columnId))
+    .orderBy(asc(card.position))
+}
+
+async function takeCardNumber(tx: Transaction, projectId: string) {
+  const [updated] = await tx
+    .update(project)
+    .set({ nextCardNumber: sql`${project.nextCardNumber} + 1` })
+    .where(eq(project.id, projectId))
+    .returning({ next: project.nextCardNumber })
+  return updated.next - 1
+}
+
+export async function createCard(
+  userId: string,
+  { labelIds = [], place, ...input }: z.output<typeof createCardSchema>,
+) {
+  const { projectId } = await requireColumn(userId, input.columnId)
+  if (input.assigneeId) await requireAssigneeInProject(projectId, input.assigneeId)
+  const labels = await requireLabelsInProject(projectId, labelIds)
+  return db.transaction(async (tx) => {
+    const siblings = await lockSiblings(tx, input.columnId)
+    const position = place === "top" ? positionAtStart(siblings) : positionAtEnd(siblings)
+    const number = await takeCardNumber(tx, projectId)
+    const [created] = await tx
+      .insert(card)
+      .values({ ...input, projectId, number, position, createdById: userId })
+      .returning({ id: card.id })
+    if (labels.length > 0) {
+      await tx.insert(cardLabel).values(labels.map(({ id }) => ({ cardId: created.id, labelId: id })))
+    }
+    return created
+  })
+}
+
+export async function updateCard(
+  userId: string,
+  { cardId, ...changes }: z.output<typeof updateCardSchema>,
+) {
+  const { projectId } = await requireCard(userId, cardId)
+  if (changes.assigneeId) await requireAssigneeInProject(projectId, changes.assigneeId)
+  await db.update(card).set(changes).where(eq(card.id, cardId))
+}
+
+export async function moveCard(
+  userId: string,
+  { cardId, columnId, beforeCardId }: z.output<typeof moveCardSchema>,
+) {
+  const [current, target] = await Promise.all([
+    requireCard(userId, cardId),
+    requireColumn(userId, columnId),
+  ])
+  if (current.boardId !== target.boardId) throw new NotFoundError("Column")
+
+  await db.transaction(async (tx) => {
+    const position = positionBefore(await lockSiblings(tx, columnId), cardId, beforeCardId)
+    await tx.update(card).set({ columnId, position }).where(eq(card.id, cardId))
+  })
+}
+
+export async function deleteCard(userId: string, { cardId }: z.output<typeof deleteCardSchema>) {
+  await requireCard(userId, cardId)
+  await db.delete(card).where(eq(card.id, cardId))
+}

@@ -1,0 +1,44 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+import { Suspense } from "react"
+import { Settings } from "lucide-react"
+import { PageSkeleton } from "@/components/shared/page-skeleton"
+import { Button } from "@/components/ui/button"
+import { BoardList } from "@/features/boards/components/board-list"
+import { listBoardSummaries } from "@/features/boards/queries"
+import { loadProject } from "@/features/projects/load-project"
+
+type Props = PageProps<"/projects/[projectId]">
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { projectId } = await params
+  return { title: (await loadProject(projectId)).name }
+}
+
+export default function ProjectPage({ params }: Props) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <ProjectContent params={params} />
+    </Suspense>
+  )
+}
+
+async function ProjectContent({ params }: Pick<Props, "params">) {
+  const { projectId } = await params
+  const project = await loadProject(projectId)
+  const boards = await listBoardSummaries([project.id])
+
+  return (
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-page py-8 sm:py-12">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h1 className="min-w-0 truncate text-3xl font-semibold">{project.name}</h1>
+        <Button variant="outline" asChild>
+          <Link href={`/projects/${project.id}/settings`}>
+            <Settings /> Settings
+          </Link>
+        </Button>
+      </div>
+      <BoardList projectId={project.id} boards={boards} />
+    </div>
+  )
+}

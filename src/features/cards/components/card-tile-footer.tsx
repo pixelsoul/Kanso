@@ -1,0 +1,50 @@
+"use client"
+
+import type { ReactNode } from "react"
+import { CheckSquare, MessageSquare } from "lucide-react"
+import { UserAvatar } from "@/features/avatars/components/user-avatar"
+import { useBoard } from "@/features/boards/components/board-context"
+import type { CardData } from "@/features/boards/queries"
+import { DueDateBadge } from "./due-date-badge"
+
+type CardTileFooterProps = { card: CardData; isDone: boolean }
+
+/** When it is due on the left, counts and who it is assigned to on the right. Nothing if all are empty. */
+export function CardTileFooter({ card, isDone }: CardTileFooterProps) {
+  const { members } = useBoard()
+  const assignee = members.find((member) => member.id === card.assigneeId)
+  const doneSubtasks = card.subtasks.filter((subtask) => subtask.isDone).length
+  const isEmpty = !card.dueDate && !assignee && !card.subtasks.length && !card.comments.length
+  if (isEmpty) return null
+
+  return (
+    <div className="flex items-center gap-3 text-xs text-muted-foreground">
+      {card.dueDate && <DueDateBadge dueDate={card.dueDate} isDone={isDone} />}
+      <div className="ml-auto flex items-center gap-3">
+        {card.subtasks.length > 0 && (
+          <Count icon={<CheckSquare aria-label="Subtasks done" className="size-3.5" />}>
+            {doneSubtasks}/{card.subtasks.length}
+          </Count>
+        )}
+        {card.comments.length > 0 && (
+          <Count icon={<MessageSquare aria-label="Comments" className="size-3.5" />}>
+            {card.comments.length}
+          </Count>
+        )}
+        {assignee && (
+          <span title={`Assigned to ${assignee.name}`}>
+            <UserAvatar user={assignee} className="size-7" />
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function Count({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <span className="flex items-center gap-1.5">
+      {icon} {children}
+    </span>
+  )
+}

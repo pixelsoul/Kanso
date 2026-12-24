@@ -1,0 +1,1 @@
+ALTER TABLE "board" ADD COLUMN "show_descriptions" boolean DEFAULT true NOT NULL;

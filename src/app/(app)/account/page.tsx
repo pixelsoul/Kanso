@@ -1,0 +1,31 @@
+import type { Metadata } from "next"
+import { Suspense } from "react"
+import { PageSkeleton } from "@/components/shared/page-skeleton"
+import { SettingsSection } from "@/components/shared/settings-section"
+import { AvatarSettings } from "@/features/avatars/components/avatar-settings"
+import { loadCurrentUser } from "@/features/avatars/load-current-user"
+
+export const metadata: Metadata = { title: "Your account" }
+
+export default function AccountPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <Account />
+    </Suspense>
+  )
+}
+
+async function Account() {
+  const { email, ...user } = await loadCurrentUser()
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-12 px-page py-8 sm:py-12">
+      <div className="grid gap-1">
+        <h1 className="truncate text-3xl font-semibold">{user.name}</h1>
+        <p className="truncate text-muted-foreground">{email}</p>
+      </div>
+      <SettingsSection title="Avatar" description="Shown in the top bar and next to your comments.">
+        <AvatarSettings user={user} />
+      </SettingsSection>
+    </div>
+  )
+}

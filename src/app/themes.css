@@ -1,0 +1,113 @@
+/*
+ * A palette sets only the values below. The light and dark scales further down turn them into every
+ * color the app uses, so contrast stays the same whichever palette is picked.
+ *
+ *   --hue, --chroma  the tint mixed into backgrounds, borders and text, and how strong it is
+ *   --lift           how much lighter (or darker) the dark version's surfaces are
+ *   --accent-light   buttons and highlights in light mode, dark enough for white text
+ *   --accent-dark    the same in dark mode, light enough for dark text
+ *
+ * To add one: add a block here and an entry in src/features/theme/palettes.ts.
+ */
+:root,
+[data-palette="graphite"] {
+  --hue: 265;
+  --chroma: 0.006;
+  --lift: 0;
+  --accent-light: oklch(0.27 0.01 265);
+  --accent-dark: oklch(0.92 0.005 265);
+}
+[data-palette="slate"] {
+  --hue: 258;
+  --chroma: 0.024;
+  --lift: 0.015;
+  --accent-light: oklch(0.5 0.17 258);
+  --accent-dark: oklch(0.75 0.12 250);
+}
+[data-palette="mocha"] {
+  --hue: 55;
+  --chroma: 0.013;
+  --lift: 0.01;
+  --accent-light: oklch(0.5 0.12 50);
+  --accent-dark: oklch(0.79 0.1 65);
+}
+[data-palette="forest"] {
+  --hue: 165;
+  --chroma: 0.016;
+  --lift: 0;
+  --accent-light: oklch(0.47 0.1 160);
+  --accent-dark: oklch(0.78 0.12 160);
+}
+[data-palette="plum"] {
+  --hue: 305;
+  --chroma: 0.026;
+  --lift: 0.005;
+  --accent-light: oklch(0.5 0.18 300);
+  --accent-dark: oklch(0.77 0.12 305);
+}
+[data-palette="mono"] {
+  --hue: 0;
+  --chroma: 0;
+  --lift: -0.07;
+  --accent-light: oklch(0.205 0 0);
+  --accent-dark: oklch(0.922 0 0);
+}
+
+/* The scales. [data-palette] is included so a palette also works on part of a page, as in previews. */
+:root,
+[data-palette] {
+  /* Large bright areas show color strongly, so they get only part of the tint. */
+  --light-tint: calc(var(--chroma) * 0.45) var(--hue);
+  --tint: var(--chroma) var(--hue);
+  --background: oklch(0.985 var(--light-tint));
+  --foreground: oklch(0.2 var(--tint));
+  /* Behind cards: the columns of a board. */
+  --lane: oklch(0.95 var(--light-tint));
+  --card: oklch(1 0 0);
+  --popover: oklch(1 0 0);
+  --muted: oklch(0.955 var(--light-tint));
+  --muted-foreground: oklch(0.5 var(--tint));
+  --secondary: oklch(0.955 var(--light-tint));
+  --accent: oklch(0.95 var(--light-tint));
+  --primary: var(--accent-light);
+  --primary-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.55 0.22 27);
+  --border: oklch(0.9 var(--light-tint));
+  --input: oklch(0.88 var(--light-tint));
+}
+
+.dark,
+.dark [data-palette] {
+  --background: oklch(calc(0.215 + var(--lift)) var(--tint));
+  --foreground: oklch(0.95 var(--tint));
+  --lane: oklch(calc(0.25 + var(--lift)) var(--tint));
+  --card: oklch(calc(0.295 + var(--lift)) var(--tint));
+  --popover: oklch(calc(0.27 + var(--lift)) var(--tint));
+  --muted: oklch(calc(0.325 + var(--lift)) var(--tint));
+  --muted-foreground: oklch(0.74 var(--tint));
+  --secondary: oklch(calc(0.335 + var(--lift)) var(--tint));
+  --accent: oklch(calc(0.345 + var(--lift)) var(--tint));
+  --primary: var(--accent-dark);
+  --primary-foreground: oklch(0.21 var(--tint));
+  --destructive: oklch(0.72 0.17 22);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+}
+
+/* The same in both modes, because they follow from the colors above. */
+:root,
+[data-palette] {
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --ring: color-mix(in oklch, var(--primary) 70%, var(--background));
+  --sidebar: var(--lane);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
