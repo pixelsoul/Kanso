@@ -42,7 +42,8 @@ export const boardColumnRelations = relations(boardColumn, ({ one, many }) => ({
 
 export const cardRelations = relations(card, ({ one, many }) => ({
   column: one(boardColumn, { fields: [card.columnId], references: [boardColumn.id] }),
-  createdBy: one(user, { fields: [card.createdById], references: [user.id] }),
+  createdBy: one(user, { fields: [card.createdById], references: [user.id], relationName: "createdBy" }),
+  assignee: one(user, { fields: [card.assigneeId], references: [user.id], relationName: "assignee" }),
   cardLabels: many(cardLabel),
   subtasks: many(subtask),
   comments: many(comment),

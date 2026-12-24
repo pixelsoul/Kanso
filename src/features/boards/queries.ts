@@ -42,7 +42,7 @@ export async function getBoard(boardId: string) {
                 orderBy: asc(subtask.createdAt),
               },
               comments: {
-                columns: { id: true, body: true, createdAt: true, authorId: true },
+                columns: { id: true, body: true, createdAt: true, authorId: true, authorName: true },
                 with: { author: PERSON },
                 orderBy: asc(comment.createdAt),
               },

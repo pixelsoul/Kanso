@@ -36,6 +36,18 @@ In a project's **Settings**, an admin can create an invite link under **Members*
 people. It works for 7 days, starts with `APP_URL`, and lets anyone who has it join. People without
 an account can create one on the way, unless `DISABLE_SIGNUPS` is `true`.
 
+## Export and import
+
+Export a project from its **Settings**, or a board from its **…** menu:
+
+- **Full copy**: everything on the boards, as a ZIP archive with the data in `data.json`.
+- **Template**: only columns and labels, as a JSON file.
+
+Import a project from the home page and a board from the project it should go in. Importing always
+adds something new. Only cards assigned to, and comments by, someone with your own name become
+yours; other comments keep their author's name, and other cards are left unassigned. Card creators
+and members aren't included, so an export doesn't replace backing up the database.
+
 ## Calendar
 
 **Calendar** in the header shows cards with a due date from all your projects. Its **Subscribe**

@@ -50,6 +50,13 @@
       "when": 1798134651701,
       "tag": "0006_board_show_descriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798140402973,
+      "tag": "0007_comment_author_name",
+      "breakpoints": true
     }
   ]
 }

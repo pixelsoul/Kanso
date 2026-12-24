@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { BoardList } from "@/features/boards/components/board-list"
 import { listBoardSummaries } from "@/features/boards/queries"
 import { loadProject } from "@/features/projects/load-project"
+import { ImportBoardButton } from "@/features/transfer/components/import-board-button"
 
 type Props = PageProps<"/projects/[projectId]">
 
@@ -30,13 +31,16 @@ async function ProjectContent({ params }: Pick<Props, "params">) {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-page py-8 sm:py-12">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-4">
         <h1 className="min-w-0 truncate text-3xl font-semibold">{project.name}</h1>
-        <Button variant="outline" asChild>
-          <Link href={`/projects/${project.id}/settings`}>
-            <Settings /> Settings
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <ImportBoardButton projectId={project.id} />
+          <Button variant="outline" asChild>
+            <Link href={`/projects/${project.id}/settings`}>
+              <Settings /> Settings
+            </Link>
+          </Button>
+        </div>
       </div>
       <BoardList projectId={project.id} boards={boards} />
     </div>

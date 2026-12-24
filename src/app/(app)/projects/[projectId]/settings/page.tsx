@@ -9,6 +9,7 @@ import { DeleteProjectButton } from "@/features/projects/components/delete-proje
 import { RenameProjectForm } from "@/features/projects/components/rename-project-form"
 import { loadProject } from "@/features/projects/load-project"
 import { listLabelsWithUsage } from "@/features/projects/queries"
+import { ExportProjectButton } from "@/features/transfer/components/export-project-button"
 
 type Props = PageProps<"/projects/[projectId]/settings">
 
@@ -40,6 +41,11 @@ async function ProjectSettings({ params }: Pick<Props, "params">) {
       )}
       <MembersSection projectId={projectId} isAdmin={isAdmin} />
       <LabelManager projectId={projectId} labels={labels} />
+      <SettingsSection
+        title="Export project"
+        description="Download it as a full copy, or as a template without cards."
+        action={<ExportProjectButton projectId={projectId} name={name} />}
+      />
       {isAdmin && (
         <SettingsSection
           title="Delete project"

@@ -1,3 +1,4 @@
+import { ImportProjectButton } from "@/features/transfer/components/import-project-button"
 import { CreateProjectButton } from "./create-project-button"
 
 type GreetingProps = { name: string; hasProjects: boolean }
@@ -16,7 +17,10 @@ export function Greeting({ name, hasProjects }: GreetingProps) {
             : "Create your first project, then add boards to it."}
         </p>
       </div>
-      <CreateProjectButton />
+      <div className="flex flex-wrap gap-3">
+        <CreateProjectButton />
+        <ImportProjectButton />
+      </div>
     </div>
   )
 }

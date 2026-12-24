@@ -32,13 +32,19 @@ export function CardComments({ cardId, comments }: { cardId: string; comments: C
   )
 }
 
+/** An imported name is marked, as nobody here can vouch for it. */
+function authorOf({ author, authorName }: Comment) {
+  if (author) return author.name
+  return authorName ? `${authorName} (imported)` : "Deleted user"
+}
+
 function CommentItem({ comment, isOwn }: { comment: Comment; isOwn: boolean }) {
   const { run, isPending } = useAction(deleteComment)
   return (
     <li className="rounded-lg border p-4">
       <div className="mb-2 flex items-center gap-2.5 text-xs text-muted-foreground">
         <UserAvatar user={comment.author} className="size-7" />
-        <span className="font-medium text-foreground">{comment.author?.name ?? "Deleted user"}</span>
+        <span className="font-medium text-foreground">{authorOf(comment)}</span>
         <time dateTime={comment.createdAt.toISOString()}>
           {format(comment.createdAt, "MMM d, yyyy, p")}
         </time>
