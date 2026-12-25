@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "dev:app": "next dev"
+    "dev:app": "next dev",
+    "reset-link": "node --env-file=.env.local --no-warnings scripts/reset-link.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

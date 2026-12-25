@@ -11,6 +11,8 @@ import {
   projectMember,
   user,
 } from "@/db/schema"
+import { renameUserSchema } from "@/features/auth/schemas"
+import { renameUser } from "@/features/auth/service"
 import { getAvatar, getPhoto } from "@/features/avatars/queries"
 import { deleteAvatarPhoto, setAvatarColor, setAvatarPhoto } from "@/features/avatars/service"
 import { getFeed } from "@/features/calendar/feed"
@@ -66,6 +68,15 @@ beforeEach(async () => {
   await db.insert(user).values(
     [OWNER, STRANGER].map((id) => ({ id, name: id, email: `${id}@example.com` })),
   )
+})
+
+describe("accounts", () => {
+  it("renames only the person asking, and refuses an empty name", async () => {
+    await renameUser(OWNER, renameUserSchema.parse({ name: "  New Name " }))
+    const people = await db.query.user.findMany({ orderBy: asc(user.id) })
+    expect(people.map((person) => person.name)).toEqual(["New Name", STRANGER])
+    expect(renameUserSchema.safeParse({ name: "  " }).success).toBe(false)
+  })
 })
 
 describe("boards and cards", () => {

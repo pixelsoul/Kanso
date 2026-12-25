@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { AuthCard } from "@/features/auth/components/auth-card"
+import { ForgotPassword } from "@/features/auth/components/forgot-password"
 import { SignInForm } from "@/features/auth/components/sign-in-form"
 import { SignUpLink } from "@/features/auth/components/sign-up-link"
 
@@ -16,7 +17,10 @@ export default function SignInPage() {
         </Suspense>
       }
     >
-      <SignInForm />
+      <div className="grid gap-6">
+        <SignInForm />
+        <ForgotPassword />
+      </div>
     </AuthCard>
   )
 }

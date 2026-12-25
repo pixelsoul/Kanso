@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import type { AvatarUser } from "@/features/avatars/appearance"
-import { UserAvatar } from "@/features/avatars/components/user-avatar"
+import { PersonSummary } from "@/features/avatars/components/person-summary"
 import { useAction } from "@/hooks/use-action"
 import { removeMember, setMemberRole } from "../actions"
 import type { Member } from "../queries"
@@ -37,14 +37,7 @@ export function MemberRow({ projectId, member, isSelf, canManage }: MemberRowPro
 
   return (
     <li className="flex items-center gap-4 px-5 py-3.5">
-      <UserAvatar user={member} />
-      <div className="min-w-0">
-        <p className="truncate font-medium">
-          {member.name}
-          {isSelf && <span className="font-normal text-muted-foreground"> (you)</span>}
-        </p>
-        {member.email && <p className="truncate text-sm text-muted-foreground">{member.email}</p>}
-      </div>
+      <PersonSummary person={member} isSelf={isSelf} />
       <span className="ml-auto text-sm text-muted-foreground">{isAdmin ? "Admin" : "Member"}</span>
       {canManage || isSelf ? (
         <DropdownMenu>

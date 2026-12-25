@@ -1,6 +1,6 @@
 import { and, eq, gt, inArray, sql, type Column } from "drizzle-orm"
 import { db } from "@/db"
-import { board, boardColumn, card, label, projectInvite, projectMember } from "@/db/schema"
+import { board, boardColumn, card, label, projectInvite, projectMember, serverAdmin } from "@/db/schema"
 import { AppError, NotFoundError } from "@/lib/errors"
 
 /**
@@ -13,6 +13,19 @@ const isMember = (userId: string, projectId: Column | string) =>
 function found<T>(rows: T[], what: string): T {
   if (rows.length === 0) throw new NotFoundError(what)
   return rows[0]
+}
+
+/** Server admins can help people back into their accounts. It gives no access to projects. */
+export async function isServerAdmin(userId: string) {
+  const rows = await db
+    .select({ userId: serverAdmin.userId })
+    .from(serverAdmin)
+    .where(eq(serverAdmin.userId, userId))
+  return rows.length > 0
+}
+
+export async function requireServerAdmin(userId: string) {
+  if (!(await isServerAdmin(userId))) throw new AppError("Only a server admin can do that.")
 }
 
 export async function requireProject(userId: string, projectId: string) {

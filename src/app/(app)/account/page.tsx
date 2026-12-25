@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import { PageSkeleton } from "@/components/shared/page-skeleton"
 import { SettingsSection } from "@/components/shared/settings-section"
+import { ChangePasswordForm } from "@/features/auth/components/change-password-form"
+import { RenameUserForm } from "@/features/auth/components/rename-user-form"
 import { AvatarSettings } from "@/features/avatars/components/avatar-settings"
 import { loadCurrentUser } from "@/features/avatars/load-current-user"
 
@@ -25,6 +27,12 @@ async function Account() {
       </div>
       <SettingsSection title="Avatar" description="Shown in the top bar and next to your comments.">
         <AvatarSettings user={user} />
+      </SettingsSection>
+      <SettingsSection title="Your name" description="How you appear to the people in your projects.">
+        <RenameUserForm name={user.name} />
+      </SettingsSection>
+      <SettingsSection title="Password" description="Changing it signs you out on your other devices.">
+        <ChangePasswordForm email={email} />
       </SettingsSection>
     </div>
   )

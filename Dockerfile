@@ -19,6 +19,9 @@ COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/drizzle ./drizzle
+# For making a password reset link by hand; see README.md.
+COPY --from=build --chown=node:node /app/scripts/reset-link.mjs ./scripts/
+COPY --from=build --chown=node:node /app/src/features/people/reset-token.ts ./src/features/people/
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

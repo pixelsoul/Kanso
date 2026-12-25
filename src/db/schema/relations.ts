@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm"
-import { user } from "./auth"
+import { serverAdmin, user } from "./auth"
 import { avatar } from "./avatar"
 import {
   board,
@@ -13,7 +13,14 @@ import {
   subtask,
 } from "./kanban"
 
-export const userRelations = relations(user, ({ one }) => ({ avatar: one(avatar) }))
+export const userRelations = relations(user, ({ one }) => ({
+  avatar: one(avatar),
+  serverAdmin: one(serverAdmin),
+}))
+
+export const serverAdminRelations = relations(serverAdmin, ({ one }) => ({
+  user: one(user, { fields: [serverAdmin.userId], references: [user.id] }),
+}))
 
 export const avatarRelations = relations(avatar, ({ one }) => ({
   user: one(user, { fields: [avatar.userId], references: [user.id] }),

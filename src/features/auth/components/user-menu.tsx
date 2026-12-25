@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { LogOut, UserPen } from "lucide-react"
+import { LogOut, UserPen, Users } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
@@ -16,9 +16,9 @@ import type { AvatarUser } from "@/features/avatars/appearance"
 import { UserAvatar } from "@/features/avatars/components/user-avatar"
 import { authClient } from "@/lib/auth-client"
 
-type UserMenuProps = { user: AvatarUser & { email: string } }
+type UserMenuProps = { user: AvatarUser & { email: string }; isServerAdmin: boolean }
 
-export function UserMenu({ user }: UserMenuProps) {
+export function UserMenu({ user, isServerAdmin }: UserMenuProps) {
   async function signOut() {
     const { error } = await authClient.signOut()
     // A full page load, so nothing from this account stays in memory for the next one.
@@ -54,6 +54,13 @@ export function UserMenu({ user }: UserMenuProps) {
             <UserPen /> Your account
           </Link>
         </DropdownMenuItem>
+        {isServerAdmin && (
+          <DropdownMenuItem asChild>
+            <Link href="/people">
+              <Users /> People
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={signOut}>
           <LogOut /> Sign out
         </DropdownMenuItem>

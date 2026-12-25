@@ -1,7 +1,7 @@
 import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core"
 import { timestamps } from "./shared"
 
-// Table shapes are dictated by Better Auth.
+// Table shapes are dictated by Better Auth, except for `serverAdmin`.
 
 export const user = pgTable("user", {
   id: text().primaryKey(),
@@ -16,6 +16,12 @@ const userId = () =>
   text()
     .notNull()
     .references(() => user.id, { onDelete: "cascade" })
+
+/**
+ * Who can help people back into their accounts. Separate from `user`, so nothing that edits a
+ * user's own details can grant it.
+ */
+export const serverAdmin = pgTable("server_admin", { userId: userId().primaryKey(), ...timestamps })
 
 export const session = pgTable(
   "session",

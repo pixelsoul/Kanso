@@ -4,6 +4,7 @@ import { CalendarDays, SquareKanban } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { UserMenu } from "@/features/auth/components/user-menu"
 import { loadCurrentUser } from "@/features/avatars/load-current-user"
+import { isServerAdmin } from "@/features/projects/access"
 import { ThemePicker } from "@/features/theme/components/theme-picker"
 import { APP_NAME } from "@/lib/app"
 
@@ -29,5 +30,6 @@ export function AppHeader() {
 }
 
 async function CurrentUserMenu() {
-  return <UserMenu user={await loadCurrentUser()} />
+  const user = await loadCurrentUser()
+  return <UserMenu user={user} isServerAdmin={await isServerAdmin(user.id)} />
 }
