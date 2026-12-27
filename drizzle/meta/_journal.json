@@ -78,6 +78,13 @@
       "when": 1798331468768,
       "tag": "0010_card_new_to_assignee",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798346780835,
+      "tag": "0011_attachments",
+      "breakpoints": true
     }
   ]
 }

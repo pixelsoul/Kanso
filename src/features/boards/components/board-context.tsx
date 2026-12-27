@@ -13,6 +13,8 @@ type BoardContextValue = {
   members: AvatarUser[]
   columns: ColumnSummary[]
   showDescriptions: boolean
+  /** How large one attachment can be on this server. */
+  maxFileBytes: number
 }
 
 const BoardContext = createContext<BoardContextValue | null>(null)

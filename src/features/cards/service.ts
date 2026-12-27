@@ -2,6 +2,7 @@ import { and, asc, eq, inArray, sql } from "drizzle-orm"
 import type { z } from "zod"
 import { db, type Transaction } from "@/db"
 import { boardColumn, card, cardLabel, project } from "@/db/schema"
+import { deleteWithFiles } from "@/features/attachments/service"
 import {
   requireAssigneeInProject,
   requireCard,
@@ -120,5 +121,5 @@ export async function markCardsSeen(
 
 export async function deleteCard(userId: string, { cardId }: z.output<typeof deleteCardSchema>) {
   await requireCard(userId, cardId)
-  await db.delete(card).where(eq(card.id, cardId))
+  await deleteWithFiles(eq(card.id, cardId), () => db.delete(card).where(eq(card.id, cardId)))
 }

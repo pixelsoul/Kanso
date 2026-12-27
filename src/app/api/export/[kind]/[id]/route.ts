@@ -3,6 +3,7 @@ import { fileName } from "@/features/transfer/export-path"
 import { exportBoard, exportProject } from "@/features/transfer/export-service"
 import { writeFile } from "@/features/transfer/file"
 import { CONTENTS } from "@/features/transfer/format"
+import { contentDisposition } from "@/lib/content-disposition"
 import { NotFoundError } from "@/lib/errors"
 import { getSession } from "@/lib/session"
 
@@ -34,11 +35,10 @@ async function download(userId: string, { kind, id, content }: z.output<typeof r
   const transfer = await (kind === "project" ? exportProject : exportBoard)(userId, id, content)
   const { name } = transfer.kind === "project" ? transfer.project : transfer.board
   const { bytes, extension, type } = writeFile(transfer, content)
-  const encodedName = encodeURIComponent(fileName(name, content, extension))
   return new Response(new Uint8Array(bytes), {
     headers: {
       "Content-Type": type,
-      "Content-Disposition": `attachment; filename*=UTF-8''${encodedName}`,
+      "Content-Disposition": contentDisposition("attachment", fileName(name, content, extension)),
       "Cache-Control": "private, no-store",
     },
   })

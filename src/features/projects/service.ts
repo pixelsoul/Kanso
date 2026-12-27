@@ -1,7 +1,8 @@
 import { and, eq } from "drizzle-orm"
 import type { z } from "zod"
 import { db } from "@/db"
-import { project, projectMember } from "@/db/schema"
+import { card, project, projectMember } from "@/db/schema"
+import { deleteWithFiles } from "@/features/attachments/service"
 import { addMember, lockProjectOrder } from "@/features/members/add-member"
 import { positionBefore } from "@/lib/position"
 import { requireProject, requireProjectAdmin } from "./access"
@@ -58,5 +59,7 @@ export async function deleteProject(
   { projectId }: z.output<typeof deleteProjectSchema>,
 ) {
   await requireProjectAdmin(userId, projectId)
-  await db.delete(project).where(eq(project.id, projectId))
+  await deleteWithFiles(eq(card.projectId, projectId), () =>
+    db.delete(project).where(eq(project.id, projectId)),
+  )
 }

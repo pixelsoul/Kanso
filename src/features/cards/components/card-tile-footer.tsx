@@ -1,7 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { CheckSquare, MessageSquare } from "lucide-react"
+import { CheckSquare, MessageSquare, Paperclip } from "lucide-react"
 import { Hint } from "@/components/shared/hint"
 import { UserAvatar } from "@/features/avatars/components/user-avatar"
 import { useBoard } from "@/features/boards/components/board-context"
@@ -15,8 +15,8 @@ export function CardTileFooter({ card, isDone }: CardTileFooterProps) {
   const { members } = useBoard()
   const assignee = members.find((member) => member.id === card.assigneeId)
   const doneSubtasks = card.subtasks.filter((subtask) => subtask.isDone).length
-  const isEmpty = !card.dueDate && !assignee && !card.subtasks.length && !card.comments.length
-  if (isEmpty) return null
+  const hasCounts = [card.subtasks, card.attachments, card.comments].some((list) => list.length > 0)
+  if (!card.dueDate && !assignee && !hasCounts) return null
 
   return (
     <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -25,6 +25,11 @@ export function CardTileFooter({ card, isDone }: CardTileFooterProps) {
         {card.subtasks.length > 0 && (
           <Count icon={<CheckSquare aria-label="Subtasks done" className="size-3.5" />}>
             {doneSubtasks}/{card.subtasks.length}
+          </Count>
+        )}
+        {card.attachments.length > 0 && (
+          <Count icon={<Paperclip aria-label="Attachments" className="size-3.5" />}>
+            {card.attachments.length}
           </Count>
         )}
         {card.comments.length > 0 && (

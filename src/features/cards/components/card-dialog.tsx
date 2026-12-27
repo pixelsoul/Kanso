@@ -1,6 +1,7 @@
 "use client"
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { CardAttachments } from "@/features/attachments/components/card-attachments"
 import { UserAvatar } from "@/features/avatars/components/user-avatar"
 import { useBoard, type ColumnSummary } from "@/features/boards/components/board-context"
 import type { CardData } from "@/features/boards/queries"
@@ -41,9 +42,10 @@ export function CardDialog({ card, column, onClose }: CardDialogProps) {
           <CardTitleField key={card.title} cardId={card.id} title={card.title} />
         </DialogHeader>
         <div className="grid gap-10 sm:grid-cols-[1fr_15rem]">
-          <div className="grid min-w-0 content-start gap-9">
+          <div className="grid min-w-0 grid-cols-1 content-start gap-9">
             <CardDescription cardId={card.id} description={card.description} />
             <CardSubtasks cardId={card.id} subtasks={card.subtasks} />
+            <CardAttachments cardId={card.id} attachments={card.attachments} />
             <CardComments cardId={card.id} comments={card.comments} />
           </div>
           <CardSidebar card={card} column={column} onClose={onClose} />

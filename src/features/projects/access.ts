@@ -1,6 +1,15 @@
 import { and, eq, gt, inArray, sql, type Column } from "drizzle-orm"
 import { db } from "@/db"
-import { board, boardColumn, card, label, projectInvite, projectMember, serverAdmin } from "@/db/schema"
+import {
+  attachment,
+  board,
+  boardColumn,
+  card,
+  label,
+  projectInvite,
+  projectMember,
+  serverAdmin,
+} from "@/db/schema"
 import { AppError, NotFoundError } from "@/lib/errors"
 
 /**
@@ -79,6 +88,16 @@ export async function requireCard(userId: string, cardId: string) {
     .innerJoin(projectMember, isMember(userId, card.projectId))
     .where(eq(card.id, cardId))
   return found(rows, "Card")
+}
+
+export async function requireAttachment(userId: string, attachmentId: string) {
+  const rows = await db
+    .select({ id: attachment.id, name: attachment.name, size: attachment.size })
+    .from(attachment)
+    .innerJoin(card, eq(card.id, attachment.cardId))
+    .innerJoin(projectMember, isMember(userId, card.projectId))
+    .where(eq(attachment.id, attachmentId))
+  return found(rows, "Attachment")
 }
 
 export async function requireLabel(userId: string, labelId: string) {

@@ -13,6 +13,15 @@ services:
       APP_URL: ${APP_URL:-http://localhost:3000}
       TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
       DISABLE_SIGNUPS: ${DISABLE_SIGNUPS:-false}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-100}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      S3_REGION: ${S3_REGION:-}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+    volumes:
+      # Either the volume below or a folder on the host.
+      - ${UPLOADS_DIR:-uploads}:/app/uploads
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
       interval: 30s
@@ -37,3 +46,4 @@ services:
 
 volumes:
   db-data:
+  uploads:

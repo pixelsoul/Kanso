@@ -14,7 +14,14 @@ Built with Next.js, Tailwind CSS, shadcn/ui, Better Auth, Drizzle and PostgreSQL
 
 To update, get the new code and repeat step 2. Database changes are applied on start.
 
-To back up: `docker compose exec kanban-db pg_dump -U kanban kanban > backup.sql`
+To back up, save both the database and the files people attached to cards:
+
+```
+docker compose exec kanban-db pg_dump -U kanban kanban > backup.sql
+docker compose cp app:/app/uploads ./uploads-backup
+```
+
+If you keep files in S3, back up the bucket instead of the second command.
 
 ## Run it with Dokploy
 
@@ -51,17 +58,44 @@ docker compose exec app node --no-warnings scripts/reset-link.mjs you@example.co
 With Dokploy, open the terminal of the `app` container and run the part from `node` on. In
 development, use `npm run reset-link you@example.com` while the database runs.
 
+## Attachments
+
+People can add files of up to 100 MB to a card. Set `MAX_UPLOAD_MB` to change that. If there is a
+reverse proxy in front of the app, it has to allow requests of that size too. An upload that takes
+longer than 5 minutes is stopped.
+
+Only members of the project can open its files.
+
+### Where files are kept
+
+Files aren't in the database. Choose one of these places in `.env`:
+
+- **A Docker volume** called `uploads`. This is the default and needs no setup.
+- **A folder on the host**, such as a larger drive. Set `UPLOADS_DIR` to its full path. The app runs
+  as user 1000, which needs to own the folder: `sudo chown -R 1000:1000 /mnt/storage/kanso`.
+  Without Docker, `UPLOADS_DIR` works the same way and is `./uploads` by default.
+- **S3**, or a service that works like it. Set `S3_BUCKET`, `S3_ACCESS_KEY_ID` and
+  `S3_SECRET_ACCESS_KEY`. The key has to be allowed to read, write and delete objects, and to abort
+  multipart uploads. For Amazon, also set `S3_REGION`. For other services, such as Cloudflare R2,
+  Backblaze B2 or MinIO, set `S3_ENDPOINT` to the address they give you, and `S3_REGION` if they
+  name one (`auto` for R2). Keep the bucket private: the app checks who may open a file and passes
+  it on itself.
+
+Changing the place later doesn't move files that are already there, so copy them over yourself. They
+have the same names everywhere. If you skip that, older attachments can't be opened.
+
 ## Export and import
 
 Export a project from its **Settings**, or a board from its **…** menu:
 
-- **Full copy**: everything on the boards, as a ZIP archive with the data in `data.json`.
+- **Full copy**: everything on the boards except attached files, as a ZIP archive with the data in
+  `data.json`.
 - **Template**: only columns and labels, as a JSON file.
 
 Import a project from the home page and a board from the project it should go in. Importing always
 adds something new. Only cards assigned to, and comments by, someone with your own name become
-yours; other comments keep their author's name, and other cards are left unassigned. Card creators
-and members aren't included, so an export doesn't replace backing up the database.
+yours; other comments keep their author's name, and other cards are left unassigned. Card creators,
+members and attached files aren't included, so an export doesn't replace a backup.
 
 ## Calendar
 

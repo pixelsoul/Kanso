@@ -43,3 +43,6 @@ next-env.d.ts
 
 # development database
 /.dev-db
+
+# attachments, when running without Docker
+/uploads

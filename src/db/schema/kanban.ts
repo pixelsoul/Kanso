@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm"
 import {
+  bigint,
   boolean,
   date,
   index,
@@ -174,6 +175,21 @@ export const comment = pgTable(
     /** For imported comments: who wrote it where it came from, who may not have an account here. */
     authorName: text(),
     body: text().notNull(),
+    ...timestamps,
+  },
+  (table) => [index().on(table.cardId)],
+)
+
+/** The file itself is kept outside the database; see src/features/attachments/storage. */
+export const attachment = pgTable(
+  "attachment",
+  {
+    id: id(),
+    cardId: cardId(),
+    name: text().notNull(),
+    /** In bytes. */
+    size: bigint({ mode: "number" }).notNull(),
+    uploadedById: text().references(() => user.id, { onDelete: "set null" }),
     ...timestamps,
   },
   (table) => [index().on(table.cardId)],

@@ -40,7 +40,7 @@ export function ExportDialog({ kind, id, name, open, onOpenChange }: ExportDialo
         <ContentOption
           value="full"
           title="Full copy"
-          description="Everything, including the cards with their subtasks and comments. For moving it or keeping a copy. It has people's names, but not their email addresses."
+          description="The cards with their subtasks and comments, but without attached files. For moving it or keeping a copy. It has people's names, but not their email addresses."
           defaultChecked
         />
         <ContentOption

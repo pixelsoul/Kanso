@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { cache, Suspense } from "react"
 import { BreadcrumbTitle } from "@/components/shared/breadcrumb-title"
 import { PageSkeleton } from "@/components/shared/page-skeleton"
+import { maxFileBytes } from "@/features/attachments/limits"
 import { BoardMenu } from "@/features/boards/components/board-menu"
 import { BoardView } from "@/features/boards/components/board-view"
 import { getBoard } from "@/features/boards/queries"
@@ -39,6 +40,7 @@ async function BoardContent({ params }: Pick<Props, "params">) {
   return (
     <BoardView
       board={board}
+      maxFileBytes={maxFileBytes()}
       title={
         <div className="flex min-w-0 items-center gap-2">
           <BreadcrumbTitle

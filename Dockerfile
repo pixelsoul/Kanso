@@ -22,6 +22,8 @@ COPY --from=build --chown=node:node /app/drizzle ./drizzle
 # For making a password reset link by hand; see README.md.
 COPY --from=build --chown=node:node /app/scripts/reset-link.mjs ./scripts/
 COPY --from=build --chown=node:node /app/src/features/people/reset-token.ts ./src/features/people/
+# The volume for attachments takes over the owner of this folder.
+RUN mkdir uploads && chown node:node uploads
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

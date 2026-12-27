@@ -1,6 +1,6 @@
 import { asc, count, eq, inArray } from "drizzle-orm"
 import { db } from "@/db"
-import { board, boardColumn, card, comment, label, subtask } from "@/db/schema"
+import { attachment, board, boardColumn, card, comment, label, subtask } from "@/db/schema"
 import { PERSON } from "@/features/avatars/queries"
 
 /**
@@ -40,6 +40,10 @@ export async function getBoard(boardId: string) {
               subtasks: {
                 columns: { id: true, title: true, isDone: true },
                 orderBy: asc(subtask.createdAt),
+              },
+              attachments: {
+                columns: { id: true, name: true, size: true },
+                orderBy: asc(attachment.createdAt),
               },
               comments: {
                 columns: { id: true, body: true, createdAt: true, authorId: true, authorName: true },
@@ -91,4 +95,5 @@ export type BoardSummary = Awaited<ReturnType<typeof listBoardSummaries>>[number
 export type BoardData = NonNullable<Awaited<ReturnType<typeof getBoard>>>
 export type BoardColumnData = BoardData["columns"][number]
 export type CardData = BoardColumnData["cards"][number]
+export type AttachmentData = CardData["attachments"][number]
 export type LabelData = BoardData["project"]["labels"][number]

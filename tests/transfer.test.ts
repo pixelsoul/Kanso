@@ -20,6 +20,10 @@ vi.mock("@/db", async () => {
   return { db: await createTestDatabase() }
 })
 
+vi.mock("@/lib/env", () => ({
+  env: { UPLOADS_DIR: "unused-by-these-tests", MAX_UPLOAD_MB: 1 },
+}))
+
 const OWNER = "owner"
 const OTHER = "other"
 

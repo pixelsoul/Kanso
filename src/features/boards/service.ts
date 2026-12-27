@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm"
 import type { z } from "zod"
 import { db } from "@/db"
 import { board, boardColumn } from "@/db/schema"
+import { deleteWithFiles } from "@/features/attachments/service"
 import { requireBoard, requireProject, requireProjectAdmin } from "@/features/projects/access"
 import { initialPositions } from "@/lib/position"
 import type { createBoardSchema, deleteBoardSchema, updateBoardSchema } from "./schemas"
@@ -39,5 +40,7 @@ export async function updateBoard(
 export async function deleteBoard(userId: string, { boardId }: z.output<typeof deleteBoardSchema>) {
   const { projectId } = await requireBoard(userId, boardId)
   await requireProjectAdmin(userId, projectId)
-  await db.delete(board).where(eq(board.id, boardId))
+  await deleteWithFiles(eq(boardColumn.boardId, boardId), () =>
+    db.delete(board).where(eq(board.id, boardId)),
+  )
 }

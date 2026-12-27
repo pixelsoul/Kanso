@@ -2,6 +2,7 @@ import { relations } from "drizzle-orm"
 import { serverAdmin, user } from "./auth"
 import { avatar } from "./avatar"
 import {
+  attachment,
   board,
   boardColumn,
   card,
@@ -54,6 +55,7 @@ export const cardRelations = relations(card, ({ one, many }) => ({
   cardLabels: many(cardLabel),
   subtasks: many(subtask),
   comments: many(comment),
+  attachments: many(attachment),
 }))
 
 export const labelRelations = relations(label, ({ one, many }) => ({
@@ -68,6 +70,10 @@ export const cardLabelRelations = relations(cardLabel, ({ one }) => ({
 
 export const subtaskRelations = relations(subtask, ({ one }) => ({
   card: one(card, { fields: [subtask.cardId], references: [card.id] }),
+}))
+
+export const attachmentRelations = relations(attachment, ({ one }) => ({
+  card: one(card, { fields: [attachment.cardId], references: [card.id] }),
 }))
 
 export const commentRelations = relations(comment, ({ one }) => ({

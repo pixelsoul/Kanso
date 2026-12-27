@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm"
 import type { z } from "zod"
 import { db, type Transaction } from "@/db"
 import { board, boardColumn } from "@/db/schema"
+import { deleteWithFiles } from "@/features/attachments/service"
 import { requireBoard, requireColumn } from "@/features/projects/access"
 import { positionAtEnd, positionBefore } from "@/lib/position"
 import { nextColumnColor } from "./next-color"
@@ -60,5 +61,7 @@ export async function deleteColumn(
   { columnId }: z.output<typeof deleteColumnSchema>,
 ) {
   await requireColumn(userId, columnId)
-  await db.delete(boardColumn).where(eq(boardColumn.id, columnId))
+  await deleteWithFiles(eq(boardColumn.id, columnId), () =>
+    db.delete(boardColumn).where(eq(boardColumn.id, columnId)),
+  )
 }
