@@ -8,7 +8,10 @@ import { activityPath } from "@/features/activity/filter"
 import { BoardList } from "@/features/boards/components/board-list"
 import { listBoardSummaries } from "@/features/boards/queries"
 import { loadProject } from "@/features/projects/load-project"
+import { TemplatesProvider } from "@/features/templates/components/templates-context"
+import { listTemplates } from "@/features/templates/queries"
 import { ImportBoardButton } from "@/features/transfer/components/import-board-button"
+import { requireUser } from "@/lib/session"
 
 type Props = PageProps<"/projects/[projectId]">
 
@@ -27,8 +30,11 @@ export default function ProjectPage({ params }: Props) {
 
 async function ProjectContent({ params }: Pick<Props, "params">) {
   const { projectId } = await params
-  const project = await loadProject(projectId)
-  const boards = await listBoardSummaries([project.id])
+  const [project, user] = await Promise.all([loadProject(projectId), requireUser()])
+  const [boards, templates] = await Promise.all([
+    listBoardSummaries([project.id]),
+    listTemplates(user.id),
+  ])
 
   return (
     <div className="flex w-full flex-col gap-8 px-page py-8 sm:py-12">
@@ -48,7 +54,9 @@ async function ProjectContent({ params }: Pick<Props, "params">) {
           </Button>
         </div>
       </div>
-      <BoardList projectId={project.id} boards={boards} />
+      <TemplatesProvider templates={templates}>
+        <BoardList projectId={project.id} boards={boards} />
+      </TemplatesProvider>
     </div>
   )
 }

@@ -19,6 +19,7 @@ type FormDialogProps = {
   submitLabel: string
   isPending: boolean
   onSubmit: (data: FormData) => void
+  className?: string
   children: ReactNode
 }
 
@@ -31,12 +32,13 @@ export function FormDialog({
   submitLabel,
   isPending,
   onSubmit,
+  className,
   children,
 }: FormDialogProps) {
   const formId = useId()
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent {...(description ? {} : { "aria-describedby": undefined })}>
+      <DialogContent className={className} {...(description ? {} : { "aria-describedby": undefined })}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
@@ -46,6 +48,8 @@ export function FormDialog({
           className="grid gap-6"
           onSubmit={(event) => {
             event.preventDefault()
+            // React also passes this on to a form this dialog was opened from, submitting both.
+            event.stopPropagation()
             onSubmit(new FormData(event.currentTarget))
           }}
         >

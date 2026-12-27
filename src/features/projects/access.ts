@@ -1,9 +1,10 @@
-import { and, eq, gt, inArray, sql, type Column } from "drizzle-orm"
+import { and, eq, gt, inArray, or, sql, type Column } from "drizzle-orm"
 import { db } from "@/db"
 import {
   attachment,
   board,
   boardColumn,
+  boardTemplate,
   card,
   label,
   project,
@@ -187,4 +188,24 @@ export async function requireLabelsInProject(projectId: string, labelIds: string
     .where(and(eq(label.projectId, projectId), inArray(label.id, unique)))
   if (rows.length !== unique.length) throw new NotFoundError("Label")
   return rows
+}
+
+/** Templates belong to a person instead of a project. */
+export const canUseTemplate = (userId: string) =>
+  or(eq(boardTemplate.ownerId, userId), boardTemplate.isShared)
+
+export async function requireTemplate(userId: string, templateId: string) {
+  const rows = await db
+    .select({ id: boardTemplate.id, setup: boardTemplate.setup })
+    .from(boardTemplate)
+    .where(and(eq(boardTemplate.id, templateId), canUseTemplate(userId)))
+  return found(rows, "Template")
+}
+
+export async function requireOwnTemplate(userId: string, templateId: string) {
+  const rows = await db
+    .select({ id: boardTemplate.id })
+    .from(boardTemplate)
+    .where(and(eq(boardTemplate.id, templateId), eq(boardTemplate.ownerId, userId)))
+  return found(rows, "Template")
 }

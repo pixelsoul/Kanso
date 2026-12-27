@@ -3,6 +3,7 @@ import type { z } from "zod"
 import { db, type Transaction } from "@/db"
 import { label, project, user } from "@/db/schema"
 import { record } from "@/features/activity/record"
+import { addLabels } from "@/features/labels/add-labels"
 import { addMember } from "@/features/members/add-member"
 import { requireProject } from "@/features/projects/access"
 import { AppError } from "@/lib/errors"
@@ -32,7 +33,7 @@ export async function importProject(
     await insertBoards(tx, boards, {
       projectId: created.id,
       importer: await findImporter(tx, userId),
-      labelIds: await addLabels(tx, created.id, labels),
+      labelIds: await prepareLabels(tx, created.id, labels),
     })
     await record(tx, userId, { projectId: created.id }, { type: "project.imported" })
     return created
@@ -52,7 +53,7 @@ export async function importBoard(
     const [id] = await insertBoards(tx, [renumbered], {
       projectId,
       importer: await findImporter(tx, userId),
-      labelIds: await addLabels(tx, projectId, labels),
+      labelIds: await prepareLabels(tx, projectId, labels),
     })
     const place = { projectId, boardId: id, boardName: board.name }
     await record(tx, userId, place, { type: "board.imported" })
@@ -106,13 +107,8 @@ async function findImporter(tx: Transaction, userId: string) {
 }
 
 /** Reuses the project's labels with the same name. Returns ids by lower-case name. */
-async function addLabels(tx: Transaction, projectId: string, labels: TransferLabel[]) {
-  if (labels.length > 0) {
-    await tx
-      .insert(label)
-      .values(labels.map((fields) => ({ ...fields, projectId })))
-      .onConflictDoNothing()
-  }
+async function prepareLabels(tx: Transaction, projectId: string, labels: TransferLabel[]) {
+  await addLabels(tx, projectId, labels)
   const all = await tx
     .select({ id: label.id, name: label.name })
     .from(label)

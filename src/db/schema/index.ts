@@ -1,6 +1,7 @@
 export * from "./activity"
 export * from "./auth"
 export * from "./avatar"
+export * from "./board-template"
 export * from "./kanban"
 export * from "./relations"
 export * from "./server-settings"

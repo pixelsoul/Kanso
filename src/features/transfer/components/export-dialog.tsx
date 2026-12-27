@@ -1,9 +1,9 @@
 "use client"
 
 import { FormDialog } from "@/components/shared/form-dialog"
+import { RadioCard } from "@/components/shared/radio-card"
 import { exportPath } from "../export-path"
 import type { Content, Transfer } from "../format"
-import { ContentOption } from "./content-option"
 
 type ExportDialogProps = {
   kind: Transfer["kind"]
@@ -37,17 +37,13 @@ export function ExportDialog({ kind, id, name, open, onOpenChange }: ExportDialo
     >
       <fieldset className="grid gap-3">
         <legend className="sr-only">What to export</legend>
-        <ContentOption
-          value="full"
-          title="Full copy"
-          description="The cards with their subtasks and comments, but without attached files. For moving it or keeping a copy. It has people's names, but not their email addresses."
-          defaultChecked
-        />
-        <ContentOption
-          value="template"
-          title="Template"
-          description={TEMPLATE_DESCRIPTION[kind]}
-        />
+        <RadioCard name="content" value="full" title="Full copy" defaultChecked>
+          The cards with their subtasks and comments, but without attached files. For moving it or
+          keeping a copy. It has people&apos;s names, but not their email addresses.
+        </RadioCard>
+        <RadioCard name="content" value="template" title="Template">
+          {TEMPLATE_DESCRIPTION[kind]}
+        </RadioCard>
       </fieldset>
     </FormDialog>
   )

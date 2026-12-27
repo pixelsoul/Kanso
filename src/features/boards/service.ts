@@ -5,30 +5,35 @@ import { board, boardColumn } from "@/db/schema"
 import { lostCards } from "@/features/activity/lost-cards"
 import { record } from "@/features/activity/record"
 import { deleteWithFiles } from "@/features/attachments/service"
+import { addLabels } from "@/features/labels/add-labels"
 import { requireBoard, requireProject, requireProjectAdmin } from "@/features/projects/access"
+import { DEFAULT_TEMPLATE } from "@/features/templates/built-in"
+import { getSetup } from "@/features/templates/queries"
 import { initialPositions } from "@/lib/position"
 import type { createBoardSchema, deleteBoardSchema, updateBoardSchema } from "./schemas"
 
-const DEFAULT_COLUMNS = [
-  { name: "To do", color: "blue", isDone: false },
-  { name: "In progress", color: "amber", isDone: false },
-  { name: "Done", color: "green", isDone: true },
-] as const
-
-export async function createBoard(userId: string, input: z.output<typeof createBoardSchema>) {
-  await requireProject(userId, input.projectId)
+export async function createBoard(
+  userId: string,
+  { projectId, name, templateId = DEFAULT_TEMPLATE }: z.output<typeof createBoardSchema>,
+) {
+  await requireProject(userId, projectId)
+  const { showDescriptions, columns, labels } = await getSetup(userId, templateId)
   return db.transaction(async (tx) => {
-    const [created] = await tx.insert(board).values(input).returning({ id: board.id })
-    const positions = initialPositions(DEFAULT_COLUMNS.length)
-    await tx.insert(boardColumn).values(
-      DEFAULT_COLUMNS.map((column, i) => ({
-        ...column,
-        boardId: created.id,
-        position: positions[i],
-      })),
-    )
-    const place = { projectId: input.projectId, boardId: created.id, boardName: input.name }
+    const [created] = await tx
+      .insert(board)
+      .values({ projectId, name, showDescriptions })
+      .returning({ id: board.id })
+    const positions = initialPositions(columns.length)
+    await tx
+      .insert(boardColumn)
+      .values(
+        columns.map((column, i) => ({ ...column, boardId: created.id, position: positions[i] })),
+      )
+    const place = { projectId, boardId: created.id, boardName: name }
     await record(tx, userId, place, { type: "board.created" })
+    const newLabels = await addLabels(tx, projectId, labels)
+    const events = newLabels.map((name) => ({ type: "label.created", name }) as const)
+    await record(tx, userId, { projectId }, ...events)
     return created
   })
 }

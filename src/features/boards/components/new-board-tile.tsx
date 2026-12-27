@@ -1,25 +1,11 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
 import { Plus } from "lucide-react"
-import { NameDialog } from "@/components/shared/name-dialog"
-import { useAction } from "@/hooks/use-action"
-import { createBoard } from "../actions"
+import { NewBoardDialog } from "./new-board-dialog"
 
 export function NewBoardTile({ projectId }: { projectId: string }) {
-  const router = useRouter()
   const [open, setOpen] = useState(false)
-  const { run, isPending } = useAction(createBoard)
-
-  function submit(name: string) {
-    run({ projectId, name }, {
-      onSuccess: ({ id }) => {
-        setOpen(false)
-        router.push(`/boards/${id}`)
-      },
-    })
-  }
 
   return (
     <>
@@ -30,14 +16,7 @@ export function NewBoardTile({ projectId }: { projectId: string }) {
       >
         <Plus className="size-4" /> New board
       </button>
-      <NameDialog
-        open={open}
-        onOpenChange={setOpen}
-        title="New board"
-        submitLabel="Create board"
-        isPending={isPending}
-        onSubmit={submit}
-      />
+      <NewBoardDialog projectId={projectId} open={open} onOpenChange={setOpen} />
     </>
   )
 }

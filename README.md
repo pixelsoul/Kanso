@@ -97,6 +97,16 @@ Files aren't in the database. Choose one of these places in `.env`:
 Changing the place later doesn't move files that are already there, so copy them over yourself. They
 have the same names everywhere. If you skip that, older attachments can't be opened.
 
+## Board templates
+
+A new board can start from a template, which sets up its columns and adds its labels to the project.
+A few are ready-made. To add your own, set up a board the way you like and choose **Save as
+template** in its **…** menu. A template keeps the columns and the labels in use, not the cards.
+Saving again under the same name replaces it.
+
+Your templates work in all your projects. Only you see them, unless you share them with everyone on
+the server. Rename, share or delete them in the **New board** window.
+
 ## Export and import
 
 Export a project from its **Settings**, or a board from its **…** menu:

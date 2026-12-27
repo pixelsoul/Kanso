@@ -1,21 +1,30 @@
 "use client"
 
 import { useState } from "react"
-import { AlignLeft, Download, History } from "lucide-react"
+import { AlignLeft, Download, History, LayoutTemplate } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ManageMenu } from "@/components/shared/manage-menu"
 import { DropdownMenuCheckboxItem, DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { activityPath } from "@/features/activity/filter"
+import { SaveTemplateDialog } from "@/features/templates/components/save-template-dialog"
+import type { OwnTemplateName } from "@/features/templates/queries"
 import { ExportDialog } from "@/features/transfer/components/export-dialog"
 import { useAction } from "@/hooks/use-action"
 import { deleteBoard, updateBoard } from "../actions"
 import type { BoardData } from "../queries"
 
-export function BoardMenu({ board }: { board: BoardData }) {
+type BoardMenuProps = {
+  board: BoardData
+  /** The user's own. */
+  templates: OwnTemplateName[]
+}
+
+export function BoardMenu({ board, templates }: BoardMenuProps) {
   const router = useRouter()
   const update = useAction(updateBoard)
   const remove = useAction(deleteBoard)
+  const [isSavingTemplate, setIsSavingTemplate] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
   const boardId = board.id
 
@@ -42,10 +51,20 @@ export function BoardMenu({ board }: { board: BoardData }) {
             <History /> Activity
           </Link>
         </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => setIsSavingTemplate(true)}>
+          <LayoutTemplate /> Save as template
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => setIsExporting(true)}>
           <Download /> Export
         </DropdownMenuItem>
       </ManageMenu>
+      {isSavingTemplate && (
+        <SaveTemplateDialog
+          board={board}
+          existing={templates}
+          onClose={() => setIsSavingTemplate(false)}
+        />
+      )}
       <ExportDialog
         kind="board"
         id={boardId}
