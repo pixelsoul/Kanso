@@ -1,5 +1,6 @@
 "use client"
 
+import { LocalTime } from "@/components/shared/local-time"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { CardAttachments } from "@/features/attachments/components/card-attachments"
 import { UserAvatar } from "@/features/avatars/components/user-avatar"
@@ -32,12 +33,17 @@ export function CardDialog({ card, column, onClose }: CardDialogProps) {
       >
         <DialogHeader>
           <div className="flex items-center gap-3 pr-8 text-sm text-muted-foreground">
-            <DialogTitle className="text-sm font-normal">
+            <DialogTitle className="shrink-0 text-sm font-normal">
               {code}
               <span className="sr-only">: {card.title}</span>
             </DialogTitle>
             <UserAvatar user={card.createdBy} className="size-6 text-[0.625rem]" />
-            <span className="truncate">Created by {card.createdBy?.name ?? "a deleted user"}</span>
+            <p className="flex min-w-0 flex-wrap gap-x-3">
+              <span className="truncate">
+                Created by {card.createdBy?.name ?? "a deleted user"}
+              </span>
+              <LocalTime date={card.createdAt} />
+            </p>
           </div>
           <CardTitleField key={card.title} cardId={card.id} title={card.title} />
         </DialogHeader>

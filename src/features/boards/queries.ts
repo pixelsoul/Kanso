@@ -33,6 +33,7 @@ export async function getBoard(boardId: string) {
               dueDate: true,
               assigneeId: true,
               doneAt: true,
+              createdAt: true,
             },
             orderBy: asc(card.position),
             with: {
