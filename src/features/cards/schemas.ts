@@ -31,6 +31,7 @@ export const moveCardSchema = z.object({
   beforeCardId: z.uuid().nullable(),
 })
 export const deleteCardSchema = z.object({ cardId })
+export const markCardsSeenSchema = z.object({ cardIds: z.array(cardId).min(1).max(1_000) })
 
 export const createSubtaskSchema = z.object({ cardId, title })
 export const updateSubtaskSchema = z.object({ subtaskId: z.uuid(), isDone: z.boolean() })

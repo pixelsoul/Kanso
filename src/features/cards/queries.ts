@@ -1,8 +1,9 @@
 import { and, asc, eq, type SQL } from "drizzle-orm"
+import { cache } from "react"
 import { db } from "@/db"
 import { board, boardColumn, card, project, projectMember } from "@/db/schema"
 
-/** Cards from every project the user belongs to, the ones due first at the top. */
+/** Cards from every project the user belongs to, by due date. Within a day, done ones come last. */
 export async function listCards(userId: string, ...conditions: SQL[]) {
   return db
     .select({
@@ -12,6 +13,7 @@ export async function listCards(userId: string, ...conditions: SQL[]) {
       priority: card.priority,
       dueDate: card.dueDate,
       updatedAt: card.updatedAt,
+      isNew: card.isNewToAssignee,
       isDone: boardColumn.isDone,
       boardId: board.id,
       boardName: board.name,
@@ -27,11 +29,12 @@ export async function listCards(userId: string, ...conditions: SQL[]) {
       and(eq(projectMember.projectId, project.id), eq(projectMember.userId, userId)),
     )
     .where(and(...conditions))
-    .orderBy(asc(card.dueDate), asc(project.key), asc(card.number))
+    .orderBy(asc(card.dueDate), asc(boardColumn.isDone), asc(project.key), asc(card.number))
 }
 
-/** What the user still has to do. */
-export const listAssignedCards = (userId: string) =>
-  listCards(userId, eq(card.assigneeId, userId), eq(boardColumn.isDone, false))
+/** What the user still has to do. Cached per request, because the nav and the top bar both show it. */
+export const listAssignedCards = cache((userId: string) =>
+  listCards(userId, eq(card.assigneeId, userId), eq(boardColumn.isDone, false)),
+)
 
 export type CardListItem = Awaited<ReturnType<typeof listCards>>[number]

@@ -19,12 +19,18 @@ export function DueCardLink({ card }: { card: DueCard }) {
       <Link
         href={cardPath(card.boardId, card.id)}
         className={cn(
-          "block rounded-md border bg-card px-2 py-1.5 text-xs hover:bg-muted",
+          "grid grid-cols-1 gap-0.5 rounded-lg border bg-card px-2 py-2 text-sm transition-colors hover:bg-muted @[8rem]:px-3",
           status && DUE_STATUS_CLASSES[status],
-          card.isDone && "text-muted-foreground line-through",
+          card.isDone && "text-muted-foreground",
         )}
       >
-        <span className="line-clamp-2 break-words">{card.title}</span>
+        <span className={cn("line-clamp-2 break-words", card.isDone && "line-through")}>
+          {card.title}
+        </span>
+        {/* Only where the day is wide enough. The tooltip always has it. */}
+        <span className="hidden truncate text-xs font-normal text-muted-foreground @[13rem]:block">
+          {card.projectName} / {card.boardName}
+        </span>
         {status === "overdue" && <span className="sr-only">(overdue)</span>}
       </Link>
     </Hint>

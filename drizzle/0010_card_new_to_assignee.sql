@@ -1,0 +1,1 @@
+ALTER TABLE "card" ADD COLUMN "is_new_to_assignee" boolean DEFAULT false NOT NULL;

@@ -1,4 +1,4 @@
-import { asc, eq, sql } from "drizzle-orm"
+import { and, asc, eq, inArray, sql } from "drizzle-orm"
 import type { z } from "zod"
 import { db, type Transaction } from "@/db"
 import { boardColumn, card, cardLabel, project } from "@/db/schema"
@@ -13,6 +13,7 @@ import { positionAtEnd, positionAtStart, positionBefore } from "@/lib/position"
 import type {
   createCardSchema,
   deleteCardSchema,
+  markCardsSeenSchema,
   moveCardSchema,
   updateCardSchema,
 } from "./schemas"
@@ -40,6 +41,10 @@ async function takeCardNumber(tx: Transaction, projectId: string) {
   return updated.next - 1
 }
 
+/** People already know about the cards they assign to themselves. */
+const isNewToAssignee = (userId: string, assigneeId: string | null | undefined) =>
+  Boolean(assigneeId) && assigneeId !== userId
+
 export async function createCard(
   userId: string,
   { labelIds = [], place, ...input }: z.output<typeof createCardSchema>,
@@ -53,7 +58,14 @@ export async function createCard(
     const number = await takeCardNumber(tx, projectId)
     const [created] = await tx
       .insert(card)
-      .values({ ...input, projectId, number, position, createdById: userId })
+      .values({
+        ...input,
+        projectId,
+        number,
+        position,
+        createdById: userId,
+        isNewToAssignee: isNewToAssignee(userId, input.assigneeId),
+      })
       .returning({ id: card.id })
     if (labels.length > 0) {
       await tx.insert(cardLabel).values(labels.map(({ id }) => ({ cardId: created.id, labelId: id })))
@@ -68,7 +80,14 @@ export async function updateCard(
 ) {
   const { projectId } = await requireCard(userId, cardId)
   if (changes.assigneeId) await requireAssigneeInProject(projectId, changes.assigneeId)
-  await db.update(card).set(changes).where(eq(card.id, cardId))
+  const isAssigning = changes.assigneeId !== undefined
+  await db
+    .update(card)
+    .set({
+      ...changes,
+      ...(isAssigning && { isNewToAssignee: isNewToAssignee(userId, changes.assigneeId) }),
+    })
+    .where(eq(card.id, cardId))
 }
 
 export async function moveCard(
@@ -85,6 +104,18 @@ export async function moveCard(
     const position = positionBefore(await lockSiblings(tx, columnId), cardId, beforeCardId)
     await tx.update(card).set({ columnId, position }).where(eq(card.id, cardId))
   })
+}
+
+/** Needs no access check: it only ever touches cards that are assigned to the user. */
+export async function markCardsSeen(
+  userId: string,
+  { cardIds }: z.output<typeof markCardsSeenSchema>,
+) {
+  await db
+    .update(card)
+    // Looking at a card doesn't change it, so it keeps its time.
+    .set({ isNewToAssignee: false, updatedAt: sql`${card.updatedAt}` })
+    .where(and(eq(card.assigneeId, userId), inArray(card.id, cardIds)))
 }
 
 export async function deleteCard(userId: string, { cardId }: z.output<typeof deleteCardSchema>) {

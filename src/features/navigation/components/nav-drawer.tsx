@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type MouseEvent, type ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { Menu } from "lucide-react"
 import { Hint } from "@/components/shared/hint"
 import { Button } from "@/components/ui/button"
@@ -13,14 +13,10 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { APP_NAME } from "@/lib/app"
+import { isLinkClick } from "@/lib/is-link-click"
 
 export function NavDrawer({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
-
-  /** Following any link in the drawer closes it. */
-  function closeAfterLink({ target }: MouseEvent) {
-    if (target instanceof Element && target.closest("a")) setIsOpen(false)
-  }
 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -31,7 +27,11 @@ export function NavDrawer({ children }: { children: ReactNode }) {
           </Button>
         </SheetTrigger>
       </Hint>
-      <SheetContent side="left" className="gap-0" onClick={closeAfterLink}>
+      <SheetContent
+        side="left"
+        className="gap-0"
+        onClick={(event) => isLinkClick(event) && setIsOpen(false)}
+      >
         <SheetHeader className="px-6 pt-5 pb-2">
           <SheetTitle>{APP_NAME}</SheetTitle>
           <SheetDescription className="sr-only">Pages, projects and settings</SheetDescription>

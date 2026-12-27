@@ -34,7 +34,8 @@ async function CalendarContent({ searchParams }: Pick<Props, "searchParams">) {
   const cardsByDay = groupByDay(cards)
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-page py-8 sm:py-12">
+    // At least as tall as the screen, so the weeks can share all of it.
+    <div className="flex shrink-0 grow flex-col gap-8 px-page py-8">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="text-3xl font-semibold">{title}</h1>
         <CalendarNav previous={previous} next={next} />
@@ -42,7 +43,7 @@ async function CalendarContent({ searchParams }: Pick<Props, "searchParams">) {
           <FeedButton url={token && feedUrl(token)} />
         </div>
       </div>
-      <div className="hidden md:block">
+      <div className="hidden grow flex-col md:flex">
         <MonthGrid month={month} days={days} cardsByDay={cardsByDay} />
       </div>
       <div className="md:hidden">

@@ -21,7 +21,7 @@ import { createBoard, updateBoard } from "@/features/boards/service"
 import { getBoard } from "@/features/boards/queries"
 import { createComment, deleteComment } from "@/features/cards/comment-service"
 import { listAssignedCards } from "@/features/cards/queries"
-import { createCard, moveCard, updateCard } from "@/features/cards/service"
+import { createCard, markCardsSeen, moveCard, updateCard } from "@/features/cards/service"
 import { createSubtask } from "@/features/cards/subtask-service"
 import { createColumn, updateColumn } from "@/features/columns/service"
 import { createLabel, createLabelOnCard, setCardLabel, updateLabel } from "@/features/labels/service"
@@ -139,6 +139,33 @@ describe("boards and cards", () => {
     expect(await titles(STRANGER)).toEqual(["finished"])
     await updateCard(OWNER, { cardId: id, assigneeId: null })
     expect(await titles(STRANGER)).toEqual([])
+  })
+
+  it("marks cards as new until the assignee has seen them, unless they assigned them", async () => {
+    const { project, columns } = await setUp()
+    await db.transaction((tx) => addMember(tx, { projectId: project.id, userId: STRANGER }))
+    const add = (title: string, assigneeId?: string) =>
+      createCard(OWNER, { columnId: columns[0].id, title, assigneeId })
+    const newTitles = async (userId: string) =>
+      (await listAssignedCards(userId)).filter((found) => found.isNew).map((found) => found.title)
+
+    const { id } = await add("a", STRANGER)
+    const { id: later } = await add("b")
+    await add("own", OWNER)
+    await updateCard(OWNER, { cardId: later, assigneeId: STRANGER })
+    expect(await newTitles(OWNER)).toEqual([])
+    expect(await newTitles(STRANGER)).toEqual(["a", "b"])
+
+    // Not by anyone else, and other changes to the card make no difference.
+    await markCardsSeen(OWNER, { cardIds: [id] })
+    await updateCard(OWNER, { cardId: id, priority: "high" })
+    expect(await newTitles(STRANGER)).toEqual(["a", "b"])
+
+    const [before] = await listAssignedCards(STRANGER)
+    await markCardsSeen(STRANGER, { cardIds: [id] })
+    const [after] = await listAssignedCards(STRANGER)
+    expect(after).toEqual({ ...before, isNew: false })
+    expect(await newTitles(STRANGER)).toEqual(["b"])
   })
 
   it("lists only the user's projects, with how full each board column is", async () => {
@@ -301,6 +328,15 @@ describe("calendar", () => {
 
     expect(await listTitles(OWNER)).toEqual(["2027-01-01", "2027-01-31"])
     expect(await listTitles(STRANGER)).toEqual([])
+  })
+
+  it("lists what is still to do on a day before what is done", async () => {
+    const context = await setUp()
+    await addDueCard(context, "finished", "2027-01-01", context.columns[2])
+    await addDueCard(context, "open", "2027-01-01")
+    const cards = await listCardsDueBetween(OWNER, "2027-01-01", "2027-01-01")
+
+    expect(cards.map((found) => found.title)).toEqual(["open", "finished"])
   })
 
   it("feeds only the link owner's unfinished cards", async () => {

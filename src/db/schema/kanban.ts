@@ -116,6 +116,8 @@ export const card = pgTable(
     createdById: text().references(() => user.id, { onDelete: "set null" }),
     /** A member of the project. */
     assigneeId: text().references(() => user.id, { onDelete: "set null" }),
+    /** Someone else assigned it, and the assignee hasn't seen it in their list yet. */
+    isNewToAssignee: boolean().notNull().default(false),
     ...timestamps,
   },
   (table) => [

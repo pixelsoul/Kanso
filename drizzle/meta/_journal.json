@@ -71,6 +71,13 @@
       "when": 1798328335928,
       "tag": "0009_project_order",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798331468768,
+      "tag": "0010_card_new_to_assignee",
+      "breakpoints": true
     }
   ]
 }

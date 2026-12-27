@@ -10,6 +10,7 @@ export const createCard = authedAction(schemas.createCardSchema, cards.createCar
 export const updateCard = authedAction(schemas.updateCardSchema, cards.updateCard)
 export const moveCard = authedAction(schemas.moveCardSchema, cards.moveCard)
 export const deleteCard = authedAction(schemas.deleteCardSchema, cards.deleteCard)
+export const markCardsSeen = authedAction(schemas.markCardsSeenSchema, cards.markCardsSeen)
 
 export const createSubtask = authedAction(schemas.createSubtaskSchema, subtasks.createSubtask)
 export const updateSubtask = authedAction(schemas.updateSubtaskSchema, subtasks.updateSubtask)

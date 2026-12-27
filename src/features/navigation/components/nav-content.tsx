@@ -1,6 +1,8 @@
 import { CalendarDays, House, Users } from "lucide-react"
 import { UserMenu } from "@/features/auth/components/user-menu"
 import { loadCurrentUser } from "@/features/avatars/load-current-user"
+import { WorkMenu } from "@/features/cards/components/work-menu"
+import { listAssignedCards } from "@/features/cards/queries"
 import { isServerAdmin } from "@/features/projects/access"
 import { listNavProjects } from "@/features/projects/queries"
 import { ThemePicker } from "@/features/theme/components/theme-picker"
@@ -11,13 +13,21 @@ import { NavProject } from "./nav-project"
 /** Everything in the nav, for both the sidebar on desktops and the drawer on phones. */
 export async function NavContent() {
   const user = await loadCurrentUser()
-  const [projects, isAdmin] = await Promise.all([listNavProjects(user.id), isServerAdmin(user.id)])
+  const [projects, isAdmin, assignedCards] = await Promise.all([
+    listNavProjects(user.id),
+    isServerAdmin(user.id),
+    listAssignedCards(user.id),
+  ])
 
   return (
     <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col">
       <div className="relative grid min-h-0 flex-1 grid-cols-1 content-start gap-1 overflow-y-auto p-3">
         <NavLink href="/" icon={<House />} label="Home" />
         <NavLink href="/calendar" icon={<CalendarDays />} label="Calendar" />
+        {/* Not in the drawer: phones have it in the top bar, where its number is always in view. */}
+        <div className="hidden lg:block">
+          <WorkMenu cards={assignedCards} variant="row" />
+        </div>
         {projects.length > 0 && (
           <>
             {/* Collapsed, a line of the same height takes the place of the text. */}

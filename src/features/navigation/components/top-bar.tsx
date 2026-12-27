@@ -1,6 +1,8 @@
 import { Suspense, type ReactNode } from "react"
 import { UserMenu } from "@/features/auth/components/user-menu"
 import { loadCurrentUser } from "@/features/avatars/load-current-user"
+import { WorkMenu } from "@/features/cards/components/work-menu"
+import { listAssignedCards } from "@/features/cards/queries"
 import { HomeLink } from "./home-link"
 import { NavDrawer } from "./nav-drawer"
 
@@ -12,13 +14,19 @@ export function TopBar({ children }: { children: ReactNode }) {
       <HomeLink />
       <div className="ml-auto">
         <Suspense fallback={<div className="size-10" />}>
-          <CurrentUserMenu />
+          <UserButtons />
         </Suspense>
       </div>
     </header>
   )
 }
 
-async function CurrentUserMenu() {
-  return <UserMenu user={await loadCurrentUser()} />
+async function UserButtons() {
+  const user = await loadCurrentUser()
+  return (
+    <div className="flex items-center gap-2">
+      <WorkMenu cards={await listAssignedCards(user.id)} />
+      <UserMenu user={user} />
+    </div>
+  )
 }
