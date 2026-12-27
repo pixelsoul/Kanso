@@ -6,6 +6,7 @@ import {
   boardColumn,
   card,
   label,
+  project,
   projectInvite,
   projectMember,
   serverAdmin,
@@ -14,7 +15,8 @@ import { AppError, NotFoundError } from "@/lib/errors"
 
 /**
  * The single place that decides who can reach what. Membership of the project gives access to
- * everything in it, so each lookup joins its way up to the user's membership.
+ * everything in it, so each lookup joins its way up to the user's membership. Each also returns the
+ * `place` it found, for recording what is done there.
  */
 const isMember = (userId: string, projectId: Column | string) =>
   and(eq(projectMember.projectId, projectId), eq(projectMember.userId, userId))
@@ -39,16 +41,22 @@ export async function requireServerAdmin(userId: string) {
 
 export async function requireProject(userId: string, projectId: string) {
   const rows = await db
-    .select({ id: projectMember.projectId, role: projectMember.role })
+    .select({
+      id: projectMember.projectId,
+      role: projectMember.role,
+      name: project.name,
+      place: { projectId: project.id },
+    })
     .from(projectMember)
+    .innerJoin(project, eq(project.id, projectMember.projectId))
     .where(and(eq(projectMember.projectId, projectId), eq(projectMember.userId, userId)))
   return found(rows, "Project")
 }
 
 export async function requireProjectAdmin(userId: string, projectId: string) {
-  const project = await requireProject(userId, projectId)
-  if (project.role !== "admin") throw new AppError("Only project admins can do that.")
-  return project
+  const found = await requireProject(userId, projectId)
+  if (found.role !== "admin") throw new AppError("Only project admins can do that.")
+  return found
 }
 
 /** For joining: here the link gives access, not membership. */
@@ -63,7 +71,13 @@ export async function requireInvite(token: string) {
 
 export async function requireBoard(userId: string, boardId: string) {
   const rows = await db
-    .select({ id: board.id, projectId: board.projectId })
+    .select({
+      id: board.id,
+      projectId: board.projectId,
+      name: board.name,
+      showDescriptions: board.showDescriptions,
+      place: { projectId: board.projectId, boardId: board.id, boardName: board.name },
+    })
     .from(board)
     .innerJoin(projectMember, isMember(userId, board.projectId))
     .where(eq(board.id, boardId))
@@ -76,7 +90,10 @@ export async function requireColumn(userId: string, columnId: string) {
       id: boardColumn.id,
       boardId: board.id,
       projectId: board.projectId,
+      name: boardColumn.name,
+      color: boardColumn.color,
       isDone: boardColumn.isDone,
+      place: { projectId: board.projectId, boardId: board.id, boardName: board.name },
     })
     .from(boardColumn)
     .innerJoin(board, eq(board.id, boardColumn.boardId))
@@ -90,12 +107,23 @@ export async function requireCard(userId: string, cardId: string) {
     .select({
       id: card.id,
       projectId: card.projectId,
-      boardId: boardColumn.boardId,
+      boardId: board.id,
+      columnId: boardColumn.id,
+      columnName: boardColumn.name,
       isDone: boardColumn.isDone,
       doneAt: card.doneAt,
+      place: {
+        projectId: card.projectId,
+        boardId: board.id,
+        boardName: board.name,
+        cardId: card.id,
+        cardNumber: card.number,
+        cardTitle: card.title,
+      },
     })
     .from(card)
     .innerJoin(boardColumn, eq(boardColumn.id, card.columnId))
+    .innerJoin(board, eq(board.id, boardColumn.boardId))
     .innerJoin(projectMember, isMember(userId, card.projectId))
     .where(eq(card.id, cardId))
   return found(rows, "Card")
@@ -103,9 +131,23 @@ export async function requireCard(userId: string, cardId: string) {
 
 export async function requireAttachment(userId: string, attachmentId: string) {
   const rows = await db
-    .select({ id: attachment.id, name: attachment.name, size: attachment.size })
+    .select({
+      id: attachment.id,
+      name: attachment.name,
+      size: attachment.size,
+      place: {
+        projectId: card.projectId,
+        boardId: board.id,
+        boardName: board.name,
+        cardId: card.id,
+        cardNumber: card.number,
+        cardTitle: card.title,
+      },
+    })
     .from(attachment)
     .innerJoin(card, eq(card.id, attachment.cardId))
+    .innerJoin(boardColumn, eq(boardColumn.id, card.columnId))
+    .innerJoin(board, eq(board.id, boardColumn.boardId))
     .innerJoin(projectMember, isMember(userId, card.projectId))
     .where(eq(attachment.id, attachmentId))
   return found(rows, "Attachment")
@@ -113,7 +155,13 @@ export async function requireAttachment(userId: string, attachmentId: string) {
 
 export async function requireLabel(userId: string, labelId: string) {
   const rows = await db
-    .select({ id: label.id, projectId: label.projectId })
+    .select({
+      id: label.id,
+      projectId: label.projectId,
+      name: label.name,
+      color: label.color,
+      place: { projectId: label.projectId },
+    })
     .from(label)
     .innerJoin(projectMember, isMember(userId, label.projectId))
     .where(eq(label.id, labelId))

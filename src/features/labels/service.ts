@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm"
 import type { z } from "zod"
 import { db } from "@/db"
 import { cardLabel, label } from "@/db/schema"
+import { record } from "@/features/activity/record"
 import { requireCard, requireLabel, requireProject } from "@/features/projects/access"
 import { AppError, isUniqueViolation, NotFoundError } from "@/lib/errors"
 import type {
@@ -24,11 +25,14 @@ async function withUniqueName<T>(name: string, write: () => Promise<T>): Promise
 }
 
 export async function createLabel(userId: string, input: z.output<typeof createLabelSchema>) {
-  await requireProject(userId, input.projectId)
-  return withUniqueName(input.name, async () => {
-    const [created] = await db.insert(label).values(input).returning({ id: label.id })
-    return created
-  })
+  const { place } = await requireProject(userId, input.projectId)
+  return withUniqueName(input.name, () =>
+    db.transaction(async (tx) => {
+      const [created] = await tx.insert(label).values(input).returning({ id: label.id })
+      await record(tx, userId, place, { type: "label.created", name: input.name })
+      return created
+    }),
+  )
 }
 
 /** Creates a label in the card's project and puts it on the card, as one step. */
@@ -36,7 +40,7 @@ export async function createLabelOnCard(
   userId: string,
   { cardId, ...fields }: z.output<typeof createLabelOnCardSchema>,
 ) {
-  const { projectId } = await requireCard(userId, cardId)
+  const { projectId, place } = await requireCard(userId, cardId)
   return withUniqueName(fields.name, () =>
     db.transaction(async (tx) => {
       const [created] = await tx
@@ -44,6 +48,8 @@ export async function createLabelOnCard(
         .values({ ...fields, projectId })
         .returning({ id: label.id })
       await tx.insert(cardLabel).values({ cardId, labelId: created.id })
+      await record(tx, userId, { projectId }, { type: "label.created", name: fields.name })
+      await record(tx, userId, place, { type: "card.labeled", name: fields.name })
       return created
     }),
   )
@@ -53,15 +59,26 @@ export async function updateLabel(
   userId: string,
   { labelId, ...fields }: z.output<typeof updateLabelSchema>,
 ) {
-  await requireLabel(userId, labelId)
+  const { place, name, color } = await requireLabel(userId, labelId)
   await withUniqueName(fields.name, () =>
-    db.update(label).set(fields).where(eq(label.id, labelId)),
+    db.transaction(async (tx) => {
+      await tx.update(label).set(fields).where(eq(label.id, labelId))
+      if (fields.name !== name) {
+        await record(tx, userId, place, { type: "label.renamed", from: name, to: fields.name })
+      }
+      if (fields.color !== color) {
+        await record(tx, userId, place, { type: "label.recolored", name: fields.name })
+      }
+    }),
   )
 }
 
 export async function deleteLabel(userId: string, { labelId }: z.output<typeof deleteLabelSchema>) {
-  await requireLabel(userId, labelId)
-  await db.delete(label).where(eq(label.id, labelId))
+  const { place, name } = await requireLabel(userId, labelId)
+  await db.transaction(async (tx) => {
+    await tx.delete(label).where(eq(label.id, labelId))
+    await record(tx, userId, place, { type: "label.deleted", name })
+  })
 }
 
 export async function setCardLabel(
@@ -74,11 +91,15 @@ export async function setCardLabel(
   ])
   if (card.projectId !== foundLabel.projectId) throw new NotFoundError("Label")
 
-  if (attached) {
-    await db.insert(cardLabel).values({ cardId, labelId }).onConflictDoNothing()
-  } else {
-    await db
-      .delete(cardLabel)
-      .where(and(eq(cardLabel.cardId, cardId), eq(cardLabel.labelId, labelId)))
-  }
+  await db.transaction(async (tx) => {
+    const changed = attached
+      ? await tx.insert(cardLabel).values({ cardId, labelId }).onConflictDoNothing().returning()
+      : await tx
+          .delete(cardLabel)
+          .where(and(eq(cardLabel.cardId, cardId), eq(cardLabel.labelId, labelId)))
+          .returning()
+    if (changed.length === 0) return
+    const type = attached ? "card.labeled" : "card.unlabeled"
+    await record(tx, userId, card.place, { type, name: foundLabel.name })
+  })
 }

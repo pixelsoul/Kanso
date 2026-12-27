@@ -99,6 +99,13 @@
       "when": 1798349160077,
       "tag": "0013_card_done_at",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798349707828,
+      "tag": "0014_activity",
+      "breakpoints": true
     }
   ]
 }

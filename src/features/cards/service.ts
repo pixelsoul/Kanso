@@ -2,6 +2,7 @@ import { and, asc, eq, inArray, sql } from "drizzle-orm"
 import type { z } from "zod"
 import { db, type Transaction } from "@/db"
 import { boardColumn, card, cardLabel, project } from "@/db/schema"
+import { record } from "@/features/activity/record"
 import { deleteWithFiles } from "@/features/attachments/service"
 import {
   requireAssigneeInProject,
@@ -12,6 +13,7 @@ import {
 import { defaultAssignee } from "@/features/server-settings/default-assignee"
 import { NotFoundError } from "@/lib/errors"
 import { positionAtEnd, positionAtStart, positionBefore } from "@/lib/position"
+import { cardChanges } from "./card-changes"
 import type {
   createCardSchema,
   deleteCardSchema,
@@ -50,16 +52,17 @@ const isNewToAssignee = (userId: string, assigneeId: string | null | undefined) 
 /** Leaving out the assignee lets the server's settings decide. Null is a choice for nobody. */
 export async function createCard(
   userId: string,
-  { labelIds = [], place, ...input }: z.output<typeof createCardSchema>,
+  { labelIds = [], place: end, ...input }: z.output<typeof createCardSchema>,
 ) {
-  const { projectId, isDone } = await requireColumn(userId, input.columnId)
+  const column = await requireColumn(userId, input.columnId)
+  const { projectId, isDone } = column
   const assigneeId =
     input.assigneeId === undefined ? await defaultAssignee(userId) : input.assigneeId
   if (assigneeId) await requireAssigneeInProject(projectId, assigneeId)
   const labels = await requireLabelsInProject(projectId, labelIds)
   return db.transaction(async (tx) => {
     const siblings = await lockSiblings(tx, input.columnId)
-    const position = place === "top" ? positionAtStart(siblings) : positionAtEnd(siblings)
+    const position = end === "top" ? positionAtStart(siblings) : positionAtEnd(siblings)
     const number = await takeCardNumber(tx, projectId)
     const [created] = await tx
       .insert(card)
@@ -75,8 +78,17 @@ export async function createCard(
       })
       .returning({ id: card.id })
     if (labels.length > 0) {
-      await tx.insert(cardLabel).values(labels.map(({ id }) => ({ cardId: created.id, labelId: id })))
+      await tx
+        .insert(cardLabel)
+        .values(labels.map(({ id }) => ({ cardId: created.id, labelId: id })))
     }
+    const place = {
+      ...column.place,
+      cardId: created.id,
+      cardNumber: number,
+      cardTitle: input.title,
+    }
+    await record(tx, userId, place, { type: "card.created", column: column.name })
     return created
   })
 }
@@ -85,16 +97,21 @@ export async function updateCard(
   userId: string,
   { cardId, ...changes }: z.output<typeof updateCardSchema>,
 ) {
-  const { projectId } = await requireCard(userId, cardId)
+  const { projectId, place } = await requireCard(userId, cardId)
   if (changes.assigneeId) await requireAssigneeInProject(projectId, changes.assigneeId)
   const isAssigning = changes.assigneeId !== undefined
-  await db
-    .update(card)
-    .set({
-      ...changes,
-      ...(isAssigning && { isNewToAssignee: isNewToAssignee(userId, changes.assigneeId) }),
-    })
-    .where(eq(card.id, cardId))
+  await db.transaction(async (tx) => {
+    const [before] = await tx.select().from(card).where(eq(card.id, cardId)).for("update")
+    if (!before) throw new NotFoundError("Card")
+    await tx
+      .update(card)
+      .set({
+        ...changes,
+        ...(isAssigning && { isNewToAssignee: isNewToAssignee(userId, changes.assigneeId) }),
+      })
+      .where(eq(card.id, cardId))
+    await record(tx, userId, place, ...(await cardChanges(tx, before, changes)))
+  })
 }
 
 export async function moveCard(
@@ -116,6 +133,13 @@ export async function moveCard(
       .update(card)
       .set({ columnId, position, doneAt: target.isDone ? doneAt : null })
       .where(eq(card.id, cardId))
+    // Only the order within a column is nothing to tell about.
+    if (current.columnId === columnId) return
+    await record(tx, userId, current.place, {
+      type: "card.moved",
+      from: current.columnName,
+      to: target.name,
+    })
   })
 }
 
@@ -132,6 +156,9 @@ export async function markCardsSeen(
 }
 
 export async function deleteCard(userId: string, { cardId }: z.output<typeof deleteCardSchema>) {
-  await requireCard(userId, cardId)
-  await deleteWithFiles(eq(card.id, cardId), () => db.delete(card).where(eq(card.id, cardId)))
+  const { place, columnName } = await requireCard(userId, cardId)
+  await deleteWithFiles(eq(card.id, cardId), async (tx) => {
+    await tx.delete(card).where(eq(card.id, cardId))
+    await record(tx, userId, place, { type: "card.deleted", column: columnName })
+  })
 }

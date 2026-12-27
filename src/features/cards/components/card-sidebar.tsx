@@ -1,11 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { Trash2 } from "lucide-react"
+import { History, Trash2 } from "lucide-react"
+import Link from "next/link"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { DatePicker } from "@/components/shared/date-picker"
 import { Button } from "@/components/ui/button"
-import type { ColumnSummary } from "@/features/boards/components/board-context"
+import { activityPath } from "@/features/activity/filter"
+import { useBoard, type ColumnSummary } from "@/features/boards/components/board-context"
 import type { CardData } from "@/features/boards/queries"
 import { CardLabels } from "@/features/labels/components/card-labels"
 import { useAction } from "@/hooks/use-action"
@@ -19,6 +21,7 @@ import { PrioritySelect } from "./priority-select"
 type CardSidebarProps = { card: CardData; column: ColumnSummary; onClose: () => void }
 
 export function CardSidebar({ card, column, onClose }: CardSidebarProps) {
+  const { projectId } = useBoard()
   const update = useAction(updateCard)
 
   return (
@@ -52,7 +55,14 @@ export function CardSidebar({ card, column, onClose }: CardSidebarProps) {
           onChange={(dueDate) => update.run({ cardId: card.id, dueDate })}
         />
       </CardSection>
-      <DeleteCardButton card={card} onDeleted={onClose} />
+      <div className="grid justify-items-start gap-3">
+        <Button variant="outline" asChild>
+          <Link href={activityPath(projectId, { cardId: card.id })}>
+            <History /> View activity
+          </Link>
+        </Button>
+        <DeleteCardButton card={card} onDeleted={onClose} />
+      </div>
     </aside>
   )
 }
@@ -62,12 +72,7 @@ function DeleteCardButton({ card, onDeleted }: { card: CardData; onDeleted: () =
   const { run, isPending } = useAction(deleteCard)
   return (
     <>
-      <Button
-        variant="destructive"
-        className="justify-self-start"
-        disabled={isPending}
-        onClick={() => setIsConfirming(true)}
-      >
+      <Button variant="destructive" disabled={isPending} onClick={() => setIsConfirming(true)}>
         <Trash2 /> Delete card
       </Button>
       <ConfirmDialog

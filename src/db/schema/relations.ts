@@ -1,4 +1,5 @@
 import { relations } from "drizzle-orm"
+import { activity } from "./activity"
 import { serverAdmin, user } from "./auth"
 import { avatar } from "./avatar"
 import {
@@ -74,6 +75,12 @@ export const subtaskRelations = relations(subtask, ({ one }) => ({
 
 export const attachmentRelations = relations(attachment, ({ one }) => ({
   card: one(card, { fields: [attachment.cardId], references: [card.id] }),
+}))
+
+export const activityRelations = relations(activity, ({ one }) => ({
+  actor: one(user, { fields: [activity.actorId], references: [user.id] }),
+  board: one(board, { fields: [activity.boardId], references: [board.id] }),
+  card: one(card, { fields: [activity.cardId], references: [card.id] }),
 }))
 
 export const commentRelations = relations(comment, ({ one }) => ({

@@ -15,8 +15,13 @@ export async function lockProjectOrder(tx: Transaction, userId: string) {
 
 type NewMember = Pick<typeof projectMember.$inferInsert, "projectId" | "userId" | "role">
 
-/** The project goes to the top of their home page. Someone who is already a member stays as is. */
+/** The project goes to the top of their home page. Someone who is already a member stays as is, and false is returned. */
 export async function addMember(tx: Transaction, member: NewMember) {
   const position = positionAtStart(await lockProjectOrder(tx, member.userId))
-  await tx.insert(projectMember).values({ ...member, position }).onConflictDoNothing()
+  const added = await tx
+    .insert(projectMember)
+    .values({ ...member, position })
+    .onConflictDoNothing()
+    .returning({ id: projectMember.userId })
+  return added.length > 0
 }

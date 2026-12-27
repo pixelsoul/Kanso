@@ -2,6 +2,8 @@ import { eq } from "drizzle-orm"
 import type { z } from "zod"
 import { db } from "@/db"
 import { board, boardColumn } from "@/db/schema"
+import { lostCards } from "@/features/activity/lost-cards"
+import { record } from "@/features/activity/record"
 import { deleteWithFiles } from "@/features/attachments/service"
 import { requireBoard, requireProject, requireProjectAdmin } from "@/features/projects/access"
 import { initialPositions } from "@/lib/position"
@@ -25,6 +27,8 @@ export async function createBoard(userId: string, input: z.output<typeof createB
         position: positions[i],
       })),
     )
+    const place = { projectId: input.projectId, boardId: created.id, boardName: input.name }
+    await record(tx, userId, place, { type: "board.created" })
     return created
   })
 }
@@ -33,14 +37,27 @@ export async function updateBoard(
   userId: string,
   { boardId, ...changes }: z.output<typeof updateBoardSchema>,
 ) {
-  await requireBoard(userId, boardId)
-  await db.update(board).set(changes).where(eq(board.id, boardId))
+  const before = await requireBoard(userId, boardId)
+  const { name, showDescriptions } = { ...before, ...changes }
+  await db.transaction(async (tx) => {
+    await tx.update(board).set(changes).where(eq(board.id, boardId))
+    if (name !== before.name) {
+      await record(tx, userId, before.place, { type: "board.renamed", from: before.name, to: name })
+    }
+    if (showDescriptions !== before.showDescriptions) {
+      const event = { type: "board.descriptions", isShown: showDescriptions } as const
+      await record(tx, userId, before.place, event)
+    }
+  })
 }
 
 export async function deleteBoard(userId: string, { boardId }: z.output<typeof deleteBoardSchema>) {
-  const { projectId } = await requireBoard(userId, boardId)
+  const { projectId, place } = await requireBoard(userId, boardId)
   await requireProjectAdmin(userId, projectId)
-  await deleteWithFiles(eq(boardColumn.boardId, boardId), () =>
-    db.delete(board).where(eq(board.id, boardId)),
-  )
+  const isOnBoard = eq(boardColumn.boardId, boardId)
+  await deleteWithFiles(isOnBoard, async (tx) => {
+    const cards = await lostCards(tx, isOnBoard)
+    await tx.delete(board).where(eq(board.id, boardId))
+    await record(tx, userId, place, { type: "board.deleted", cards })
+  })
 }

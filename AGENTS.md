@@ -21,4 +21,5 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Read "How the code is organized" in README.md first.
 - One job per file. Split components before they reach about 200 lines, and extract repeated UI or logic.
 - Every service function starts with a `require…` check from `src/features/projects/access.ts`.
+- Every change to a project is recorded with `record` from `src/features/activity/record.ts`.
 - Rename the app in `src/lib/app.ts` only.

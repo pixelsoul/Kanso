@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm"
 import type { z } from "zod"
 import { db, type Transaction } from "@/db"
 import { label, project, user } from "@/db/schema"
+import { record } from "@/features/activity/record"
 import { addMember } from "@/features/members/add-member"
 import { requireProject } from "@/features/projects/access"
 import { AppError } from "@/lib/errors"
@@ -33,6 +34,7 @@ export async function importProject(
       importer: await findImporter(tx, userId),
       labelIds: await addLabels(tx, created.id, labels),
     })
+    await record(tx, userId, { projectId: created.id }, { type: "project.imported" })
     return created
   })
 }
@@ -52,6 +54,8 @@ export async function importBoard(
       importer: await findImporter(tx, userId),
       labelIds: await addLabels(tx, projectId, labels),
     })
+    const place = { projectId, boardId: id, boardName: board.name }
+    await record(tx, userId, place, { type: "board.imported" })
     return { id }
   })
 }

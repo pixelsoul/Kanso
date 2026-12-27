@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
-import { Settings } from "lucide-react"
+import { History, Settings } from "lucide-react"
 import { PageSkeleton } from "@/components/shared/page-skeleton"
 import { Button } from "@/components/ui/button"
+import { activityPath } from "@/features/activity/filter"
 import { BoardList } from "@/features/boards/components/board-list"
 import { listBoardSummaries } from "@/features/boards/queries"
 import { loadProject } from "@/features/projects/load-project"
@@ -35,6 +36,11 @@ async function ProjectContent({ params }: Pick<Props, "params">) {
         <h1 className="min-w-0 truncate text-3xl font-semibold">{project.name}</h1>
         <div className="flex flex-wrap gap-3">
           <ImportBoardButton projectId={project.id} />
+          <Button variant="outline" asChild>
+            <Link href={activityPath(project.id)}>
+              <History /> Activity
+            </Link>
+          </Button>
           <Button variant="outline" asChild>
             <Link href={`/projects/${project.id}/settings`}>
               <Settings /> Settings

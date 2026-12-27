@@ -43,6 +43,13 @@ In a project's **Settings**, an admin can create an invite link under **Members*
 people. It works for 7 days, starts with `APP_URL`, and lets anyone who has it join. People without
 an account can create one on the way, unless `DISABLE_SIGNUPS` is `true`.
 
+## Activity
+
+Each project keeps a log of who did what: every change to its boards, columns, cards, labels and
+members, including what was deleted. All members can read it under **Activity** on the project's
+page, or for one board or card from its menu. Comments and descriptions are logged as changed, without
+their text. The log is deleted along with the project, and is not part of exports.
+
 ## Server settings
 
 The first account on a server is its server admin, who has **Server settings** at the bottom of the
@@ -136,7 +143,8 @@ Then `npm run dev` starts a development database and the app together:
 - `src/db`: schema and migrations.
 
 To add something a user can do: schema → service (starting with a `require…` access check) → one line
-in `actions.ts` → call it from a component with `useAction`.
+in `actions.ts` → call it from a component with `useAction`. If it changes a project, `record` it in
+the same transaction, with a new kind of event in `src/features/activity/events.ts` if needed.
 
 Good to know: the board page loads its cards in full, so cards open instantly. If boards grow to
 thousands of cards, move descriptions and comments into their own query.

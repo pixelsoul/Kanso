@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm"
 import type { z } from "zod"
 import { db } from "@/db"
 import { card, project, projectMember } from "@/db/schema"
+import { record } from "@/features/activity/record"
 import { deleteWithFiles } from "@/features/attachments/service"
 import { addMember, lockProjectOrder } from "@/features/members/add-member"
 import { positionBefore } from "@/lib/position"
@@ -21,6 +22,7 @@ export async function createProject(userId: string, input: z.output<typeof creat
   return db.transaction(async (tx) => {
     const [created] = await tx.insert(project).values(input).returning({ id: project.id })
     await addMember(tx, { projectId: created.id, userId, role: "admin" })
+    await record(tx, userId, { projectId: created.id }, { type: "project.created" })
     return created
   })
 }
@@ -29,8 +31,12 @@ export async function renameProject(
   userId: string,
   { projectId, name }: z.output<typeof renameProjectSchema>,
 ) {
-  await requireProjectAdmin(userId, projectId)
-  await db.update(project).set({ name }).where(eq(project.id, projectId))
+  const before = await requireProjectAdmin(userId, projectId)
+  if (before.name === name) return
+  await db.transaction(async (tx) => {
+    await tx.update(project).set({ name }).where(eq(project.id, projectId))
+    await record(tx, userId, before.place, { type: "project.renamed", from: before.name, to: name })
+  })
 }
 
 /** Changes only this person's own order, not that of other members. */
@@ -59,7 +65,7 @@ export async function deleteProject(
   { projectId }: z.output<typeof deleteProjectSchema>,
 ) {
   await requireProjectAdmin(userId, projectId)
-  await deleteWithFiles(eq(card.projectId, projectId), () =>
-    db.delete(project).where(eq(project.id, projectId)),
+  await deleteWithFiles(eq(card.projectId, projectId), (tx) =>
+    tx.delete(project).where(eq(project.id, projectId)),
   )
 }

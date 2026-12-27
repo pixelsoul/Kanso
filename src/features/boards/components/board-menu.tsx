@@ -1,10 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { AlignLeft, Download } from "lucide-react"
+import { AlignLeft, Download, History } from "lucide-react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ManageMenu } from "@/components/shared/manage-menu"
 import { DropdownMenuCheckboxItem, DropdownMenuItem } from "@/components/ui/dropdown-menu"
+import { activityPath } from "@/features/activity/filter"
 import { ExportDialog } from "@/features/transfer/components/export-dialog"
 import { useAction } from "@/hooks/use-action"
 import { deleteBoard, updateBoard } from "../actions"
@@ -35,6 +37,11 @@ export function BoardMenu({ board }: { board: BoardData }) {
         >
           <AlignLeft /> Show descriptions
         </DropdownMenuCheckboxItem>
+        <DropdownMenuItem asChild>
+          <Link href={activityPath(board.project.id, { boardId })}>
+            <History /> Activity
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => setIsExporting(true)}>
           <Download /> Export
         </DropdownMenuItem>
