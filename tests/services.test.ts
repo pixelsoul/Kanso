@@ -276,6 +276,43 @@ describe("boards and cards", () => {
     expect(await titlesIn(columns[1].id)).toEqual(["a"])
   })
 
+  it("keeps when a card was done until it is no longer done", async () => {
+    const { board, columns, addCard } = await setUp()
+    const [todo, , done] = columns
+    const doneAt = async ({ id }: { id: string }) =>
+      (await db.query.card.findFirst({ where: eq(card.id, id) }))!.doneAt
+    const move = (found: { id: string }, columnId: string) =>
+      moveCard(OWNER, { cardId: found.id, columnId, beforeCardId: null })
+    const long = new Date("2026-01-02T03:04:05Z")
+
+    const moved = await addCard("moved")
+    expect(await doneAt(moved)).toBeNull()
+    expect(await doneAt(await addCard("added as done", done))).toBeInstanceOf(Date)
+    await move(moved, done.id)
+    expect(await doneAt(moved)).toBeInstanceOf(Date)
+
+    await db.update(card).set({ doneAt: long }).where(eq(card.id, moved.id))
+    const { id: shipped } = await createColumn(OWNER, { boardId: board.id, name: "Shipped" })
+    await updateColumn(OWNER, { columnId: shipped, isDone: true })
+    await move(moved, shipped)
+    expect(await doneAt(moved)).toEqual(long)
+
+    const waiting = await addCard("waiting", { ...todo, id: shipped })
+    await db.update(card).set({ doneAt: null }).where(eq(card.id, waiting.id))
+    await updateColumn(OWNER, { columnId: shipped, isDone: true })
+    expect(await doneAt(waiting)).toBeNull()
+    await updateColumn(OWNER, { columnId: shipped, isDone: false })
+    await updateColumn(OWNER, { columnId: shipped, isDone: true })
+    expect(await doneAt(waiting)).toBeInstanceOf(Date)
+    expect(await doneAt(moved)).toEqual(long)
+
+    await updateColumn(OWNER, { columnId: shipped, isDone: false })
+    await move(moved, done.id)
+    expect((await doneAt(moved))!.getTime()).toBeGreaterThan(long.getTime())
+    await move(moved, todo.id)
+    expect(await doneAt(moved)).toBeNull()
+  })
+
   it("shows descriptions on a board until someone turns them off", async () => {
     const { board } = await setUp()
     expect(await getBoard(board.id)).toMatchObject({ showDescriptions: true })

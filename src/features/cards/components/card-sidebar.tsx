@@ -13,6 +13,7 @@ import { deleteCard, updateCard } from "../actions"
 import { AssigneeSelect } from "./assignee-select"
 import { CardSection } from "./card-section"
 import { ColumnSelect } from "./column-select"
+import { DoneBadge } from "./done-badge"
 import { PrioritySelect } from "./priority-select"
 
 type CardSidebarProps = { card: CardData; column: ColumnSummary; onClose: () => void }
@@ -33,6 +34,9 @@ export function CardSidebar({ card, column, onClose }: CardSidebarProps) {
       </CardSection>
       <CardSection title="Column">
         <ColumnSelect cardId={card.id} columnId={column.id} />
+        {column.isDone && (
+          <DoneBadge doneAt={card.doneAt} className="text-sm text-muted-foreground" />
+        )}
       </CardSection>
       <CardSection title="Priority">
         <PrioritySelect

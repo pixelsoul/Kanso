@@ -60,7 +60,7 @@ function toRows(boards: TransferBoard[], { projectId, importer, labelIds }: Targ
       rows.columns.push({ ...details, id: columnId, boardId, position: columnPositions[columnIndex] })
       const cardPositions = initialPositions(cards.length)
 
-      cards.forEach(({ assignee, labels, subtasks, comments, ...details }, cardIndex) => {
+      cards.forEach(({ assignee, labels, subtasks, comments, doneAt, ...details }, cardIndex) => {
         const cardId = randomUUID()
         rows.cards.push({
           ...details,
@@ -70,6 +70,7 @@ function toRows(boards: TransferBoard[], { projectId, importer, labelIds }: Targ
           position: cardPositions[cardIndex],
           createdById: importer.id,
           assigneeId: isImporter(assignee) ? importer.id : null,
+          doneAt: doneAt ? new Date(doneAt) : null,
         })
         for (const labelId of new Set(labels.map((name) => labelIds.get(name.toLowerCase())))) {
           if (labelId) rows.cardLabels.push({ cardId, labelId })

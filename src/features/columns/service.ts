@@ -1,7 +1,7 @@
-import { asc, eq } from "drizzle-orm"
+import { and, asc, eq, isNull } from "drizzle-orm"
 import type { z } from "zod"
 import { db, type Transaction } from "@/db"
-import { board, boardColumn } from "@/db/schema"
+import { board, boardColumn, card } from "@/db/schema"
 import { deleteWithFiles } from "@/features/attachments/service"
 import { requireBoard, requireColumn } from "@/features/projects/access"
 import { positionAtEnd, positionBefore } from "@/lib/position"
@@ -41,8 +41,19 @@ export async function updateColumn(
   userId: string,
   { columnId, ...changes }: z.output<typeof updateColumnSchema>,
 ) {
-  await requireColumn(userId, columnId)
-  await db.update(boardColumn).set(changes).where(eq(boardColumn.id, columnId))
+  const column = await requireColumn(userId, columnId)
+  await db.transaction(async (tx) => {
+    await tx.update(boardColumn).set(changes).where(eq(boardColumn.id, columnId))
+    if (changes.isDone && !column.isDone) await finishCards(tx, columnId)
+  })
+}
+
+/** Cards keep an earlier time, so unmarking a column by accident can be undone. */
+async function finishCards(tx: Transaction, columnId: string) {
+  await tx
+    .update(card)
+    .set({ doneAt: new Date() })
+    .where(and(eq(card.columnId, columnId), isNull(card.doneAt)))
 }
 
 export async function moveColumn(

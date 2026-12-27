@@ -52,7 +52,7 @@ export async function createCard(
   userId: string,
   { labelIds = [], place, ...input }: z.output<typeof createCardSchema>,
 ) {
-  const { projectId } = await requireColumn(userId, input.columnId)
+  const { projectId, isDone } = await requireColumn(userId, input.columnId)
   const assigneeId =
     input.assigneeId === undefined ? await defaultAssignee(userId) : input.assigneeId
   if (assigneeId) await requireAssigneeInProject(projectId, assigneeId)
@@ -70,6 +70,7 @@ export async function createCard(
         number,
         position,
         createdById: userId,
+        doneAt: isDone ? new Date() : null,
         isNewToAssignee: isNewToAssignee(userId, assigneeId),
       })
       .returning({ id: card.id })
@@ -106,9 +107,15 @@ export async function moveCard(
   ])
   if (current.boardId !== target.boardId) throw new NotFoundError("Column")
 
+  // Moving between columns for done cards doesn't finish a card again.
+  const doneAt = current.isDone ? current.doneAt : new Date()
+
   await db.transaction(async (tx) => {
     const position = positionBefore(await lockSiblings(tx, columnId), cardId, beforeCardId)
-    await tx.update(card).set({ columnId, position }).where(eq(card.id, cardId))
+    await tx
+      .update(card)
+      .set({ columnId, position, doneAt: target.isDone ? doneAt : null })
+      .where(eq(card.id, cardId))
   })
 }
 

@@ -67,7 +67,14 @@ const loadBoards = (where: SQL) =>
         orderBy: asc(boardColumn.position),
         with: {
           cards: {
-            columns: { number: true, title: true, description: true, priority: true, dueDate: true },
+            columns: {
+              number: true,
+              title: true,
+              description: true,
+              priority: true,
+              dueDate: true,
+              doneAt: true,
+            },
             orderBy: asc(card.position),
             with: {
               assignee: NAME,
@@ -104,9 +111,10 @@ function toTransfer({ columns, ...details }: LoadedBoard, content: Content): Tra
   }
 }
 
-function toTransferCard({ assignee, cardLabels, comments, ...details }: LoadedCard) {
+function toTransferCard({ assignee, cardLabels, comments, doneAt, ...details }: LoadedCard) {
   return {
     ...details,
+    doneAt: doneAt?.toISOString() ?? null,
     assignee: assignee?.name ?? null,
     labels: cardLabels.map(({ label }) => label.name),
     comments: comments.map(({ author, authorName, body, createdAt }) => ({

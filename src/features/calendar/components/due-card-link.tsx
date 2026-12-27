@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { parseISO } from "date-fns"
+import { CircleCheck } from "lucide-react"
 import { Hint } from "@/components/shared/hint"
 import { cardPath } from "@/features/cards/card-path"
 import { DUE_STATUS_CLASSES } from "@/features/cards/components/due-date-badge"
@@ -24,7 +25,13 @@ export function DueCardLink({ card }: { card: DueCard }) {
           card.isDone && "text-muted-foreground",
         )}
       >
-        <span className={cn("line-clamp-2 break-words", card.isDone && "line-through")}>
+        <span className="line-clamp-2 break-words">
+          {card.isDone && (
+            <CircleCheck
+              aria-label="Done"
+              className="mr-1 inline size-3.5 align-[-0.15em] text-green-600 dark:text-green-500"
+            />
+          )}
           {card.title}
         </span>
         {/* Only where the day is wide enough. The tooltip always has it. */}

@@ -119,6 +119,11 @@ export const card = pgTable(
     assigneeId: text().references(() => user.id, { onDelete: "set null" }),
     /** Someone else assigned it, and the assignee hasn't seen it in their list yet. */
     isNewToAssignee: boolean().notNull().default(false),
+    /**
+     * When it reached a column whose cards are done. Whether it is done depends on its column, so
+     * only show this for cards in such a column. Null if unknown.
+     */
+    doneAt: timestamp({ withTimezone: true }),
     ...timestamps,
   },
   (table) => [

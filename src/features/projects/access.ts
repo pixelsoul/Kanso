@@ -72,7 +72,12 @@ export async function requireBoard(userId: string, boardId: string) {
 
 export async function requireColumn(userId: string, columnId: string) {
   const rows = await db
-    .select({ id: boardColumn.id, boardId: board.id, projectId: board.projectId })
+    .select({
+      id: boardColumn.id,
+      boardId: board.id,
+      projectId: board.projectId,
+      isDone: boardColumn.isDone,
+    })
     .from(boardColumn)
     .innerJoin(board, eq(board.id, boardColumn.boardId))
     .innerJoin(projectMember, isMember(userId, board.projectId))
@@ -82,7 +87,13 @@ export async function requireColumn(userId: string, columnId: string) {
 
 export async function requireCard(userId: string, cardId: string) {
   const rows = await db
-    .select({ id: card.id, projectId: card.projectId, boardId: boardColumn.boardId })
+    .select({
+      id: card.id,
+      projectId: card.projectId,
+      boardId: boardColumn.boardId,
+      isDone: boardColumn.isDone,
+      doneAt: card.doneAt,
+    })
     .from(card)
     .innerJoin(boardColumn, eq(boardColumn.id, card.columnId))
     .innerJoin(projectMember, isMember(userId, card.projectId))

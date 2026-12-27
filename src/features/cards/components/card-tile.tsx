@@ -19,14 +19,7 @@ export function CardTile({ card, isDone, className }: CardTileProps) {
       className={cn("grid gap-4 rounded-xl border bg-card p-5 text-card-foreground", className)}
     >
       <div className="grid gap-3">
-        <p
-          className={cn(
-            "leading-snug font-medium break-words",
-            isDone && "text-muted-foreground line-through",
-          )}
-        >
-          {card.title}
-        </p>
+        <p className="leading-snug font-medium break-words">{card.title}</p>
         {!isDone && <DescriptionPreview description={card.description} />}
         <CardTags card={card} />
       </div>

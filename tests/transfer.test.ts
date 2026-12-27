@@ -177,3 +177,19 @@ it("still reads a full copy that has other files next to the data", async () => 
   const files = unzipSync(writeFile(whole, "full").bytes)
   expect(readFile(zipSync({ ...files, "attachments/photo.jpg": new Uint8Array(9) }))).toEqual(whole)
 })
+
+it("keeps when cards were done, and reads files from before that was exported", async () => {
+  const { projectId, boardId } = await setUp()
+  const done = (await getBoard(boardId))!.columns[2]
+  await createCard(OWNER, { columnId: done.id, title: "Finished" })
+  const exported = await exportProject(OWNER, projectId, "full")
+  const [card] = exported.boards[0].columns[2].cards
+  expect(card.doneAt).not.toBeNull()
+
+  const { id } = await importProject(OWNER, { file: asFile(exported) })
+  expect((await boardOf(id)).columns[2].cards[0].doneAt).toEqual(new Date(card.doneAt!))
+
+  Reflect.deleteProperty(card, "doneAt")
+  const { id: older } = await importProject(OWNER, { file: asFile(exported) })
+  expect((await boardOf(older)).columns[2].cards[0].doneAt).toBeNull()
+})
