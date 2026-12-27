@@ -1,9 +1,10 @@
 "use client"
 
 import Link from "next/link"
-import { LogOut, UserPen, Users } from "lucide-react"
+import { LogOut, UserPen } from "lucide-react"
 import { toast } from "sonner"
-import { Button } from "@/components/ui/button"
+import { Hint } from "@/components/shared/hint"
+import { buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,11 +15,19 @@ import {
 } from "@/components/ui/dropdown-menu"
 import type { AvatarUser } from "@/features/avatars/appearance"
 import { UserAvatar } from "@/features/avatars/components/user-avatar"
+import { NAV_LABEL, NAV_ROW } from "@/features/navigation/nav-row"
 import { authClient } from "@/lib/auth-client"
+import { cn } from "@/lib/utils"
 
-type UserMenuProps = { user: AvatarUser & { email: string }; isServerAdmin: boolean }
+const ICON_BUTTON = { variant: "ghost", size: "icon", className: "rounded-full" } as const
 
-export function UserMenu({ user, isServerAdmin }: UserMenuProps) {
+type UserMenuProps = {
+  user: AvatarUser & { email: string }
+  /** `row` is for the nav, where there is room for the name. */
+  variant?: "icon" | "row"
+}
+
+export function UserMenu({ user, variant = "icon" }: UserMenuProps) {
   async function signOut() {
     const { error } = await authClient.signOut()
     // A full page load, so nothing from this account stays in memory for the next one.
@@ -29,18 +38,25 @@ export function UserMenu({ user, isServerAdmin }: UserMenuProps) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="rounded-full"
-          aria-label={`Account: ${user.name}`}
-          title={user.name}
-        >
-          <UserAvatar user={user} />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
+      <Hint
+        text={user.name}
+        side={variant === "row" ? "right" : "bottom"}
+        onlyIfCut={variant === "row"}
+      >
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label={`Account: ${user.name}`}
+            className={variant === "row" ? cn(NAV_ROW, "h-12") : buttonVariants(ICON_BUTTON)}
+          >
+            <span className={cn("shrink-0", variant === "row" && "-ml-1.5")}>
+              <UserAvatar user={user} />
+            </span>
+            {variant === "row" && <span className={NAV_LABEL}>{user.name}</span>}
+          </button>
+        </DropdownMenuTrigger>
+      </Hint>
+      <DropdownMenuContent align={variant === "row" ? "start" : "end"} className="w-64">
         <DropdownMenuLabel className="flex items-center gap-3 font-normal">
           <UserAvatar user={user} className="size-10 text-sm" />
           <div className="min-w-0">
@@ -54,13 +70,6 @@ export function UserMenu({ user, isServerAdmin }: UserMenuProps) {
             <UserPen /> Your account
           </Link>
         </DropdownMenuItem>
-        {isServerAdmin && (
-          <DropdownMenuItem asChild>
-            <Link href="/people">
-              <Users /> People
-            </Link>
-          </DropdownMenuItem>
-        )}
         <DropdownMenuItem onSelect={signOut}>
           <LogOut /> Sign out
         </DropdownMenuItem>

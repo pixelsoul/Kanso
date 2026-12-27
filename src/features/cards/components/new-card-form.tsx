@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type KeyboardEvent } from "react"
 import { X } from "lucide-react"
+import { Hint } from "@/components/shared/hint"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { useAction } from "@/hooks/use-action"
@@ -79,12 +80,19 @@ export function NewCardForm({ columnId, place, onClose }: NewCardFormProps) {
       </form>
       <NewCardDetails value={details} onChange={setDetails} />
       <div className="flex gap-2">
-        <Button type="submit" form={formId} className="flex-1" disabled={!title.trim() || isPending}>
+        <Button
+          type="submit"
+          form={formId}
+          className="flex-1"
+          disabled={!title.trim() || isPending}
+        >
           Create card
         </Button>
-        <Button variant="ghost" size="icon" aria-label="Cancel new card" onClick={onClose}>
-          <X />
-        </Button>
+        <Hint text="Cancel">
+          <Button variant="ghost" size="icon" aria-label="Cancel new card" onClick={onClose}>
+            <X />
+          </Button>
+        </Hint>
       </div>
     </section>
   )

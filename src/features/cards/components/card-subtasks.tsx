@@ -1,6 +1,7 @@
 "use client"
 
 import { X } from "lucide-react"
+import { Hint } from "@/components/shared/hint"
 import { QuickAdd } from "@/components/shared/quick-add"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -48,15 +49,17 @@ function SubtaskItem({ subtask }: { subtask: Subtask }) {
           {subtask.title}
         </span>
       </label>
-      <Button
-        variant="ghost"
-        size="icon-xs"
-        aria-label={`Delete subtask ${subtask.title}`}
-        disabled={remove.isPending}
-        onClick={() => remove.run({ subtaskId: subtask.id })}
-      >
-        <X />
-      </Button>
+      <Hint text="Delete">
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={`Delete subtask ${subtask.title}`}
+          disabled={remove.isPending}
+          onClick={() => remove.run({ subtaskId: subtask.id })}
+        >
+          <X />
+        </Button>
+      </Hint>
     </li>
   )
 }

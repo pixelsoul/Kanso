@@ -4,6 +4,8 @@
 @import "./themes.css";
 
 @custom-variant dark (&:is(.dark *));
+/* The sidebar and everything in it while it is collapsed. The drawer on phones is never collapsed. */
+@custom-variant nav-collapsed (&:is([data-nav="collapsed"] .side-nav, [data-nav="collapsed"] .side-nav *));
 
 /* Text a little larger than Tailwind's, with more room between lines. */
 @theme {

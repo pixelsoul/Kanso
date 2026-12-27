@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react"
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react"
+import { Hint } from "@/components/shared/hint"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -41,11 +42,13 @@ export function ManageMenu({
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label={`Manage ${kind} ${name}`}>
-            <MoreHorizontal />
-          </Button>
-        </DropdownMenuTrigger>
+        <Hint text="Options">
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon-sm" aria-label={`Manage ${kind} ${name}`}>
+              <MoreHorizontal />
+            </Button>
+          </DropdownMenuTrigger>
+        </Hint>
         <DropdownMenuContent align="end" className="w-auto min-w-44">
           <DropdownMenuItem onSelect={() => setDialog("rename")}>
             <Pencil /> Rename

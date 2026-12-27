@@ -1,7 +1,8 @@
 import { eq, sql } from "drizzle-orm"
 import type { z } from "zod"
 import { db, type Transaction } from "@/db"
-import { label, project, projectMember, user } from "@/db/schema"
+import { label, project, user } from "@/db/schema"
+import { addMember } from "@/features/members/add-member"
 import { requireProject } from "@/features/projects/access"
 import { AppError } from "@/lib/errors"
 import { readFile } from "./file"
@@ -26,7 +27,7 @@ export async function importProject(
       .insert(project)
       .values({ ...details, nextCardNumber })
       .returning({ id: project.id })
-    await tx.insert(projectMember).values({ projectId: created.id, userId, role: "admin" })
+    await addMember(tx, { projectId: created.id, userId, role: "admin" })
     await insertBoards(tx, boards, {
       projectId: created.id,
       importer: await findImporter(tx, userId),

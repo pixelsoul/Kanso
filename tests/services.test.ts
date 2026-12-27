@@ -8,7 +8,6 @@ import {
   label,
   project,
   projectInvite,
-  projectMember,
   user,
 } from "@/db/schema"
 import { renameUserSchema } from "@/features/auth/schemas"
@@ -26,11 +25,17 @@ import { createCard, moveCard, updateCard } from "@/features/cards/service"
 import { createSubtask } from "@/features/cards/subtask-service"
 import { createColumn, updateColumn } from "@/features/columns/service"
 import { createLabel, createLabelOnCard, setCardLabel, updateLabel } from "@/features/labels/service"
+import { addMember } from "@/features/members/add-member"
 import { createInvite, deleteInvite, joinProject } from "@/features/members/invite-service"
 import { findInvitedProject, getInvite, listMembers } from "@/features/members/queries"
 import { removeMember, setMemberRole } from "@/features/members/service"
-import { listProjects } from "@/features/projects/queries"
-import { createProject, deleteProject } from "@/features/projects/service"
+import { listNavProjects, listProjects } from "@/features/projects/queries"
+import {
+  createProject,
+  deleteProject,
+  moveProject,
+  setFavorite,
+} from "@/features/projects/service"
 
 vi.mock("@/db", async () => {
   const { createTestDatabase } = await import("./database")
@@ -128,7 +133,7 @@ describe("boards and cards", () => {
     const toStranger = { assigneeId: STRANGER }
     await expect(updateCard(OWNER, { cardId: id, ...toStranger })).rejects.toThrow("not found")
     await expect(createCard(OWNER, { ...fields, title: "x", ...toStranger })).rejects.toThrow("not found")
-    await db.insert(projectMember).values({ projectId: project.id, userId: STRANGER })
+    await db.transaction((tx) => addMember(tx, { projectId: project.id, userId: STRANGER }))
     await updateCard(OWNER, { cardId: id, ...toStranger })
     await moveCard(OWNER, { cardId: id, columnId: columns[0].id, beforeCardId: null })
     expect(await titles(STRANGER)).toEqual(["finished"])
@@ -146,6 +151,38 @@ describe("boards and cards", () => {
     expect(found.members.map((member) => member.name)).toEqual([OWNER])
     expect(found.boards.map(({ id }) => id)).toEqual([board.id])
     expect(found.boards[0].columns.map((column) => column.cardCount)).toEqual([2, 0, 1])
+  })
+
+  it("keeps each person's own project order, new ones first and favorites on top", async () => {
+    const ids: Record<string, string> = {}
+    for (const name of ["a", "b", "c"]) {
+      ids[name] = (await createProject(OWNER, { name, key: "K" })).id
+      await db.transaction((tx) => addMember(tx, { projectId: ids[name], userId: STRANGER }))
+    }
+    const names = async (userId: string) =>
+      (await listProjects(userId)).map((found) => found.name).join("")
+    expect(await names(OWNER)).toBe("cba")
+
+    await moveProject(OWNER, { projectId: ids.a, beforeProjectId: ids.b })
+    expect(await names(OWNER)).toBe("cab")
+    await moveProject(OWNER, { projectId: ids.c, beforeProjectId: null })
+    expect(await names(OWNER)).toBe("abc")
+
+    await setFavorite(OWNER, { projectId: ids.b, isFavorite: true })
+    await setFavorite(OWNER, { projectId: ids.c, isFavorite: true })
+    expect(await names(OWNER)).toBe("bca")
+    await moveProject(OWNER, { projectId: ids.c, beforeProjectId: ids.b })
+    expect(await names(OWNER)).toBe("cba")
+    await setFavorite(OWNER, { projectId: ids.b, isFavorite: false })
+    expect(await names(OWNER)).toBe("cab")
+    expect(await names(STRANGER)).toBe("cba")
+    const inNav = await listNavProjects(OWNER)
+    expect(inNav.map((found) => found.name).join("")).toBe("cab")
+
+    const { id } = await createProject(STRANGER, { name: "private", key: "P" })
+    const hidden = { projectId: id, beforeProjectId: null, isFavorite: true }
+    await expect(moveProject(OWNER, hidden)).rejects.toThrow("not found")
+    await expect(setFavorite(OWNER, hidden)).rejects.toThrow("not found")
   })
 
   it("adds cards to the bottom, or to the top when asked", async () => {
@@ -317,7 +354,7 @@ describe("access", () => {
   it("keeps project deletion to admins and comment deletion to authors", async () => {
     const { project, addCard } = await setUp()
     const { id: cardId } = await addCard("a")
-    await db.insert(projectMember).values({ projectId: project.id, userId: STRANGER })
+    await db.transaction((tx) => addMember(tx, { projectId: project.id, userId: STRANGER }))
     await createComment(OWNER, { cardId, body: "mine" })
     const comment = (await db.query.comment.findFirst())!
 

@@ -13,4 +13,10 @@ export const createProjectSchema = z.object({
     .regex(/^[A-Z][A-Z0-9]{0,5}$/, "Key must be 1 to 6 letters or digits, starting with a letter."),
 })
 export const renameProjectSchema = z.object({ projectId, name })
+export const moveProjectSchema = z.object({
+  projectId,
+  /** The project it should be placed before, or null for the end. */
+  beforeProjectId: z.uuid().nullable(),
+})
+export const setFavoriteSchema = z.object({ projectId, isFavorite: z.boolean() })
 export const deleteProjectSchema = z.object({ projectId })

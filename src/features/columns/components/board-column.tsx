@@ -4,6 +4,7 @@ import { useRef, useState } from "react"
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { GripVertical, Plus } from "lucide-react"
+import { Hint } from "@/components/shared/hint"
 import { Button } from "@/components/ui/button"
 import type { BoardColumnData } from "@/features/boards/queries"
 import { NewCard } from "@/features/cards/components/new-card"
@@ -44,30 +45,33 @@ export function BoardColumn({ column, onOpenCard }: BoardColumnProps) {
       <ColumnFrame
         column={column}
         dragHandle={
-          <Button
-            ref={setActivatorNodeRef}
-            variant="ghost"
-            size="icon-xs"
-            className="-ml-1 cursor-grab text-muted-foreground"
-            {...attributes}
-            {...listeners}
-            aria-label={`Move column ${column.name}`}
-          >
-            <GripVertical />
-          </Button>
+          <Hint text="Drag to move">
+            <Button
+              ref={setActivatorNodeRef}
+              variant="ghost"
+              size="icon-xs"
+              className="-ml-1 cursor-grab text-muted-foreground"
+              {...attributes}
+              {...listeners}
+              aria-label={`Move column ${column.name}`}
+            >
+              <GripVertical />
+            </Button>
+          </Hint>
         }
         actions={
           <>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Add card to the top of ${column.name}`}
-              title="Add card"
-              disabled={isAddingOnTop}
-              onClick={addOnTop}
-            >
-              <Plus />
-            </Button>
+            <Hint text="Add card">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Add card to the top of ${column.name}`}
+                disabled={isAddingOnTop}
+                onClick={addOnTop}
+              >
+                <Plus />
+              </Button>
+            </Hint>
             <ColumnMenu column={column} />
           </>
         }

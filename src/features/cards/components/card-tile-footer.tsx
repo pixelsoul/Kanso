@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react"
 import { CheckSquare, MessageSquare } from "lucide-react"
+import { Hint } from "@/components/shared/hint"
 import { UserAvatar } from "@/features/avatars/components/user-avatar"
 import { useBoard } from "@/features/boards/components/board-context"
 import type { CardData } from "@/features/boards/queries"
@@ -32,9 +33,11 @@ export function CardTileFooter({ card, isDone }: CardTileFooterProps) {
           </Count>
         )}
         {assignee && (
-          <span title={`Assigned to ${assignee.name}`}>
-            <UserAvatar user={assignee} className="size-7" />
-          </span>
+          <Hint text={`Assigned to ${assignee.name}`}>
+            <span>
+              <UserAvatar user={assignee} className="size-7" />
+            </span>
+          </Hint>
         )}
       </div>
     </div>

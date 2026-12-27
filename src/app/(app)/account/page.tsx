@@ -25,7 +25,7 @@ async function Account() {
         <h1 className="truncate text-3xl font-semibold">{user.name}</h1>
         <p className="truncate text-muted-foreground">{email}</p>
       </div>
-      <SettingsSection title="Avatar" description="Shown in the top bar and next to your comments.">
+      <SettingsSection title="Avatar" description="Shown in the menu and next to your comments.">
         <AvatarSettings user={user} />
       </SettingsSection>
       <SettingsSection title="Your name" description="How you appear to the people in your projects.">

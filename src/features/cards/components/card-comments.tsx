@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { format } from "date-fns"
 import { X } from "lucide-react"
+import { Hint } from "@/components/shared/hint"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { UserAvatar } from "@/features/avatars/components/user-avatar"
@@ -49,16 +50,18 @@ function CommentItem({ comment, isOwn }: { comment: Comment; isOwn: boolean }) {
           {format(comment.createdAt, "MMM d, yyyy, p")}
         </time>
         {isOwn && (
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            className="ml-auto"
-            aria-label="Delete comment"
-            disabled={isPending}
-            onClick={() => run({ commentId: comment.id })}
-          >
-            <X />
-          </Button>
+          <Hint text="Delete">
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              className="ml-auto"
+              aria-label="Delete comment"
+              disabled={isPending}
+              onClick={() => run({ commentId: comment.id })}
+            >
+              <X />
+            </Button>
+          </Hint>
         )}
       </div>
       <p className="break-words whitespace-pre-wrap">{comment.body}</p>

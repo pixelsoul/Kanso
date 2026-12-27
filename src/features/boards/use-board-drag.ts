@@ -1,18 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import {
-  KeyboardCode,
-  KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-  type DragOverEvent,
-  type DragStartEvent,
-} from "@dnd-kit/core"
-import { sortableKeyboardCoordinates } from "@dnd-kit/sortable"
+import type { DragEndEvent, DragOverEvent, DragStartEvent } from "@dnd-kit/core"
+import { useDragSensors } from "@/hooks/use-drag-sensors"
 import { findColumnOfCard, moveCardOver, moveColumnOver, placeOfCard } from "./board-state"
 import type { DragData } from "./collision"
 import type { BoardColumnData } from "./queries"
@@ -31,20 +21,7 @@ export function useBoardDrag(serverColumns: BoardColumnData[]) {
   const { columns, setColumns, saveCardMove, saveColumnMove } = useBoardColumns(serverColumns)
   const [dragging, setDragging] = useState<Dragging | null>(null)
 
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    // A short hold, so that swiping still scrolls the board on phones.
-    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-      // Enter opens a card, so only Space picks it up.
-      keyboardCodes: {
-        start: [KeyboardCode.Space],
-        cancel: [KeyboardCode.Esc],
-        end: [KeyboardCode.Space, KeyboardCode.Enter],
-      },
-    }),
-  )
+  const sensors = useDragSensors()
 
   function onDragStart({ active }: DragStartEvent) {
     const { type } = active.data.current as DragData

@@ -4,7 +4,7 @@ import { PageSkeleton } from "@/components/shared/page-skeleton"
 import { YourWork } from "@/features/cards/components/your-work"
 import { listAssignedCards } from "@/features/cards/queries"
 import { Greeting } from "@/features/projects/components/greeting"
-import { ProjectSection } from "@/features/projects/components/project-section"
+import { ProjectList } from "@/features/projects/components/project-list"
 import { listProjects } from "@/features/projects/queries"
 import { requireUser } from "@/lib/session"
 
@@ -25,6 +25,8 @@ async function Home() {
     listAssignedCards(user.id),
   ])
   const hasProjects = projects.length > 0
+  const favorites = projects.filter((project) => project.isFavorite)
+  const others = projects.filter((project) => !project.isFavorite)
 
   if (!hasProjects) {
     return (
@@ -42,13 +44,12 @@ async function Home() {
         <div className="px-page py-8 sm:py-12">
           <Greeting name={user.name} hasProjects />
         </div>
-        <div className="order-1 grid grid-cols-[repeat(auto-fit,minmax(min(100%,72rem),1fr))] gap-x-12 gap-y-14 px-page py-8 lg:pt-0 lg:pb-12">
-          {projects.map((project) => (
-            <ProjectSection key={project.id} project={project} />
-          ))}
+        <div className="order-1 grid grid-cols-1 gap-14 px-page py-8 lg:pt-0 lg:pb-12">
+          {favorites.length > 0 && <ProjectList key="favorites" projects={favorites} />}
+          {others.length > 0 && <ProjectList key="others" projects={others} />}
         </div>
       </div>
-      <aside className="relative max-h-96 shrink-0 overflow-y-auto border-y bg-lane px-page py-8 lg:max-h-none lg:border-y-0 lg:border-l lg:px-6 2xl:px-8">
+      <aside className="relative max-h-96 shrink-0 overflow-y-auto border-y bg-lane/40 px-page py-8 lg:max-h-none lg:border-y-0 lg:border-l lg:px-6 2xl:px-8">
         <YourWork cards={assignedCards} />
       </aside>
     </div>

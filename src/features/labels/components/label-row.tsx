@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Pencil, Trash2 } from "lucide-react"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
+import { Hint } from "@/components/shared/hint"
 import { Button } from "@/components/ui/button"
 import type { LabelWithUsage } from "@/features/projects/queries"
 import { useAction } from "@/hooks/use-action"
@@ -21,22 +22,26 @@ export function LabelRow({ label }: { label: LabelWithUsage }) {
     <li className="flex items-center gap-3 px-5 py-3">
       <LabelBadge label={label} />
       <span className="ml-auto text-sm text-muted-foreground">{usage}</span>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Edit label ${label.name}`}
-        onClick={() => setDialog("edit")}
-      >
-        <Pencil />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Delete label ${label.name}`}
-        onClick={() => setDialog("delete")}
-      >
-        <Trash2 />
-      </Button>
+      <Hint text="Edit">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={`Edit label ${label.name}`}
+          onClick={() => setDialog("edit")}
+        >
+          <Pencil />
+        </Button>
+      </Hint>
+      <Hint text="Delete">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={`Delete label ${label.name}`}
+          onClick={() => setDialog("delete")}
+        >
+          <Trash2 />
+        </Button>
+      </Hint>
       {dialog === "edit" && (
         <LabelFormDialog
           title="Edit label"

@@ -49,6 +49,9 @@ export const projectMember = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     role: projectRole().notNull().default("member"),
+    /** Where this person has the project on their home page. Favorites come before the others. */
+    position: position().notNull(),
+    isFavorite: boolean().notNull().default(false),
     ...timestamps,
   },
   (table) => [

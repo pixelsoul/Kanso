@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import { ThemeProvider } from "@teispace/next-themes"
 import { Toaster } from "@/components/ui/sonner"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { NavScript } from "@/features/navigation/components/nav-script"
 import { PaletteScript } from "@/features/theme/components/palette-script"
 import { APP_NAME } from "@/lib/app"
 import "./globals.css"
@@ -23,10 +25,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <PaletteScript />
+        <NavScript />
       </head>
       <body className="flex h-full flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          {children}
+          <TooltipProvider disableHoverableContent>{children}</TooltipProvider>
           <Toaster />
         </ThemeProvider>
       </body>

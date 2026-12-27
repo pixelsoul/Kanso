@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { LogOut, MoreHorizontal, ShieldCheck, ShieldOff, UserMinus } from "lucide-react"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
+import { Hint } from "@/components/shared/hint"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -41,16 +42,18 @@ export function MemberRow({ projectId, member, isSelf, canManage }: MemberRowPro
       <span className="ml-auto text-sm text-muted-foreground">{isAdmin ? "Admin" : "Member"}</span>
       {canManage || isSelf ? (
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Manage ${member.name}`}
-              disabled={setRole.isPending || remove.isPending}
-            >
-              <MoreHorizontal />
-            </Button>
-          </DropdownMenuTrigger>
+          <Hint text="Options">
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Manage ${member.name}`}
+                disabled={setRole.isPending || remove.isPending}
+              >
+                <MoreHorizontal />
+              </Button>
+            </DropdownMenuTrigger>
+          </Hint>
           <DropdownMenuContent align="end" className="w-52">
             {canManage && (
               <DropdownMenuItem

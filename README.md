@@ -39,7 +39,7 @@ an account can create one on the way, unless `DISABLE_SIGNUPS` is `true`.
 ## Forgotten passwords
 
 There is no email service, so a person has to help. The first account on a server is its server
-admin, who has **People** in the menu under their avatar. **Reset password** there makes a link that
+admin, who has **People** at the bottom of the sidebar. **Reset password** there makes a link that
 works once, for 24 hours, and lets that person choose a new password. Project admins can't do this.
 
 If you are the server admin and locked out, make a link for yourself on the server:
@@ -65,7 +65,7 @@ and members aren't included, so an export doesn't replace backing up the databas
 
 ## Calendar
 
-**Calendar** in the header shows cards with a due date from all your projects. Its **Subscribe**
+**Calendar** in the sidebar shows cards with a due date from all your projects. Its **Subscribe**
 button gives you a private link for your calendar app. Google Calendar and Outlook on the web fetch
 that link from the internet, so they only work if your server can be reached from there; apps that
 fetch it from your own device work on your home network too. Calendar apps decide how often to
