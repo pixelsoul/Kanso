@@ -2,10 +2,10 @@
 
 import { X } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { FilterSelect } from "@/components/shared/filter-select"
 import { Button } from "@/components/ui/button"
 import { EVENT_KINDS, type EventKind } from "../events"
 import { activityPath, type ActivityFilter } from "../filter"
-import { FilterSelect } from "./filter-select"
 
 type Option = { id: string; name: string }
 

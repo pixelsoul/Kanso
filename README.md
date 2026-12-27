@@ -50,6 +50,16 @@ members, including what was deleted. All members can read it under **Activity** 
 page, or for one board or card from its menu. Comments and descriptions are logged as changed, without
 their text. The log is deleted along with the project, and is not part of exports.
 
+## Statistics
+
+**Statistics** on a project's page, or in a board's menu, shows how the work is going: how many cards
+are open, overdue and finished, how long they typically take, a burndown chart, cards added against
+cards finished, and who has how much to do. Choose one board or all of them, and a period of 30 days,
+12 weeks or 12 months. All members can see it.
+
+The history comes from the cards that exist now. Deleted cards aren't in it, and a card that was
+moved back out of a done column counts as open the whole time.
+
 ## Server settings
 
 The first account on a server is its server admin, who has **Server settings** at the bottom of the

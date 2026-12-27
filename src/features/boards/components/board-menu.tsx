@@ -1,12 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { AlignLeft, Download, History, LayoutTemplate } from "lucide-react"
+import { AlignLeft, ChartColumn, Download, History, LayoutTemplate } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ManageMenu } from "@/components/shared/manage-menu"
 import { DropdownMenuCheckboxItem, DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { activityPath } from "@/features/activity/filter"
+import { statisticsPath } from "@/features/statistics/statistics-path"
 import { SaveTemplateDialog } from "@/features/templates/components/save-template-dialog"
 import type { OwnTemplateName } from "@/features/templates/queries"
 import { ExportDialog } from "@/features/transfer/components/export-dialog"
@@ -46,6 +47,11 @@ export function BoardMenu({ board, templates }: BoardMenuProps) {
         >
           <AlignLeft /> Show descriptions
         </DropdownMenuCheckboxItem>
+        <DropdownMenuItem asChild>
+          <Link href={statisticsPath(board.project.id, boardId)}>
+            <ChartColumn /> Statistics
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href={activityPath(board.project.id, { boardId })}>
             <History /> Activity
