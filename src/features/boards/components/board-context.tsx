@@ -13,6 +13,8 @@ type BoardContextValue = {
   members: AvatarUser[]
   columns: ColumnSummary[]
   showDescriptions: boolean
+  /** Who new cards are for, until the person creating one says otherwise. */
+  defaultAssigneeId: string | null
   /** How large one attachment can be on this server. */
   maxFileBytes: number
 }

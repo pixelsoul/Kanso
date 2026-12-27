@@ -1,4 +1,4 @@
-import { CalendarDays, House, Users } from "lucide-react"
+import { CalendarDays, House, Settings, Users } from "lucide-react"
 import { UserMenu } from "@/features/auth/components/user-menu"
 import { loadCurrentUser } from "@/features/avatars/load-current-user"
 import { WorkMenu } from "@/features/cards/components/work-menu"
@@ -43,7 +43,12 @@ export async function NavContent() {
         )}
       </div>
       <div className="grid grid-cols-1 gap-1 border-t p-3">
-        {isAdmin && <NavLink href="/people" icon={<Users />} label="People" />}
+        {isAdmin && (
+          <>
+            <NavLink href="/people" icon={<Users />} label="People" />
+            <NavLink href="/server-settings" icon={<Settings />} label="Server settings" />
+          </>
+        )}
         <ThemePicker />
         <UserMenu user={user} variant="row" />
       </div>

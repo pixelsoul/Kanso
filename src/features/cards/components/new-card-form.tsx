@@ -5,6 +5,7 @@ import { X } from "lucide-react"
 import { Hint } from "@/components/shared/hint"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { useBoard } from "@/features/boards/components/board-context"
 import { useAction } from "@/hooks/use-action"
 import { createCard } from "../actions"
 import { EMPTY_DETAILS, NewCardDetails } from "./new-card-details"
@@ -21,7 +22,9 @@ export function NewCardForm({ columnId, place, onClose }: NewCardFormProps) {
   const formId = useId()
   const titleField = useRef<HTMLTextAreaElement>(null)
   const [title, setTitle] = useState("")
-  const [details, setDetails] = useState(EMPTY_DETAILS)
+  const { defaultAssigneeId } = useBoard()
+  const initialDetails = { ...EMPTY_DETAILS, assigneeId: defaultAssigneeId }
+  const [details, setDetails] = useState(initialDetails)
   const { run, isPending } = useAction(createCard)
 
   function submit() {
@@ -31,7 +34,7 @@ export function NewCardForm({ columnId, place, onClose }: NewCardFormProps) {
       {
         onSuccess: () => {
           setTitle("")
-          setDetails(EMPTY_DETAILS)
+          setDetails(initialDetails)
           titleField.current?.focus()
         },
       },

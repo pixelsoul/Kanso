@@ -43,11 +43,17 @@ In a project's **Settings**, an admin can create an invite link under **Members*
 people. It works for 7 days, starts with `APP_URL`, and lets anyone who has it join. People without
 an account can create one on the way, unless `DISABLE_SIGNUPS` is `true`.
 
+## Server settings
+
+The first account on a server is its server admin, who has **Server settings** at the bottom of the
+sidebar. **Assign new cards to their creator** is on by default. It fills in the person creating a
+card as its assignee, and they can still choose someone else or nobody.
+
 ## Forgotten passwords
 
-There is no email service, so a person has to help. The first account on a server is its server
-admin, who has **People** at the bottom of the sidebar. **Reset password** there makes a link that
-works once, for 24 hours, and lets that person choose a new password. Project admins can't do this.
+There is no email service, so a person has to help. The server admin has **People** at the bottom of
+the sidebar. **Reset password** there makes a link that works once, for 24 hours, and lets that
+person choose a new password. Project admins can't do this.
 
 If you are the server admin and locked out, make a link for yourself on the server:
 

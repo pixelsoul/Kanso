@@ -12,12 +12,13 @@ import { BoardToolbar } from "./board-toolbar"
 
 type BoardViewProps = {
   board: BoardData
+  defaultAssigneeId: string | null
   maxFileBytes: number
   /** Shown in one row with the filters. */
   title: ReactNode
 }
 
-export function BoardView({ board, maxFileBytes, title }: BoardViewProps) {
+export function BoardView({ board, defaultAssigneeId, maxFileBytes, title }: BoardViewProps) {
   const { project } = board
   const [filter, setFilter] = useState(EMPTY_FILTER)
   const { columns, dragging, dndHandlers } = useBoardDrag(board.columns)
@@ -39,9 +40,10 @@ export function BoardView({ board, maxFileBytes, title }: BoardViewProps) {
       members: project.members.map((member) => member.user),
       columns: board.columns.map(({ id, name, isDone }) => ({ id, name, isDone })),
       showDescriptions: board.showDescriptions,
+      defaultAssigneeId,
       maxFileBytes,
     }),
-    [project, board.columns, board.showDescriptions, maxFileBytes],
+    [project, board.columns, board.showDescriptions, defaultAssigneeId, maxFileBytes],
   )
 
   const openColumn = columns.find((column) => column.cards.some((card) => card.id === openCardId))

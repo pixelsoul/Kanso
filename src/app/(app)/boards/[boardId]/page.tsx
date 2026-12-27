@@ -8,6 +8,7 @@ import { BoardMenu } from "@/features/boards/components/board-menu"
 import { BoardView } from "@/features/boards/components/board-view"
 import { getBoard } from "@/features/boards/queries"
 import { requireBoard } from "@/features/projects/access"
+import { defaultAssignee } from "@/features/server-settings/default-assignee"
 import { orNotFound } from "@/lib/page"
 import { requireUser } from "@/lib/session"
 
@@ -35,11 +36,12 @@ export default function BoardPage({ params }: Props) {
 
 async function BoardContent({ params }: Pick<Props, "params">) {
   const { boardId } = await params
-  const board = await loadBoard(boardId)
+  const [board, user] = await Promise.all([loadBoard(boardId), requireUser()])
 
   return (
     <BoardView
       board={board}
+      defaultAssigneeId={await defaultAssignee(user.id)}
       maxFileBytes={maxFileBytes()}
       title={
         <div className="flex min-w-0 items-center gap-2">

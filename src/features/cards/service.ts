@@ -9,6 +9,7 @@ import {
   requireColumn,
   requireLabelsInProject,
 } from "@/features/projects/access"
+import { defaultAssignee } from "@/features/server-settings/default-assignee"
 import { NotFoundError } from "@/lib/errors"
 import { positionAtEnd, positionAtStart, positionBefore } from "@/lib/position"
 import type {
@@ -46,12 +47,15 @@ async function takeCardNumber(tx: Transaction, projectId: string) {
 const isNewToAssignee = (userId: string, assigneeId: string | null | undefined) =>
   Boolean(assigneeId) && assigneeId !== userId
 
+/** Leaving out the assignee lets the server's settings decide. Null is a choice for nobody. */
 export async function createCard(
   userId: string,
   { labelIds = [], place, ...input }: z.output<typeof createCardSchema>,
 ) {
   const { projectId } = await requireColumn(userId, input.columnId)
-  if (input.assigneeId) await requireAssigneeInProject(projectId, input.assigneeId)
+  const assigneeId =
+    input.assigneeId === undefined ? await defaultAssignee(userId) : input.assigneeId
+  if (assigneeId) await requireAssigneeInProject(projectId, assigneeId)
   const labels = await requireLabelsInProject(projectId, labelIds)
   return db.transaction(async (tx) => {
     const siblings = await lockSiblings(tx, input.columnId)
@@ -61,11 +65,12 @@ export async function createCard(
       .insert(card)
       .values({
         ...input,
+        assigneeId,
         projectId,
         number,
         position,
         createdById: userId,
-        isNewToAssignee: isNewToAssignee(userId, input.assigneeId),
+        isNewToAssignee: isNewToAssignee(userId, assigneeId),
       })
       .returning({ id: card.id })
     if (labels.length > 0) {

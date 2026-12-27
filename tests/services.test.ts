@@ -8,6 +8,8 @@ import {
   label,
   project,
   projectInvite,
+  serverAdmin,
+  serverSettings,
   user,
 } from "@/db/schema"
 import { renameUserSchema } from "@/features/auth/schemas"
@@ -36,6 +38,7 @@ import {
   moveProject,
   setFavorite,
 } from "@/features/projects/service"
+import { updateServerSettings } from "@/features/server-settings/service"
 
 vi.mock("@/db", async () => {
   const { createTestDatabase } = await import("./database")
@@ -72,6 +75,7 @@ async function titlesIn(columnId: string) {
 beforeEach(async () => {
   await db.delete(project)
   await db.delete(user)
+  await db.delete(serverSettings)
   await db.insert(user).values(
     [OWNER, STRANGER].map((id) => ({ id, name: id, email: `${id}@example.com` })),
   )
@@ -125,10 +129,29 @@ describe("boards and cards", () => {
     expect(await titlesIn(columns[0].id)).toEqual(["a"])
   })
 
+  it("assigns new cards to their creator, unless they choose or the server says otherwise", async () => {
+    const { addCard, columns } = await setUp()
+    const assigneeOf = async ({ id }: { id: string }) =>
+      (await db.query.card.findFirst({ where: eq(card.id, id) }))?.assigneeId
+    const unassigned = { columnId: columns[0].id, title: "nobody", assigneeId: null }
+
+    expect(await assigneeOf(await addCard("mine"))).toBe(OWNER)
+    expect(await assigneeOf(await createCard(OWNER, unassigned))).toBeNull()
+
+    const turnOff = { assignCardsToCreator: false }
+    await expect(updateServerSettings(OWNER, turnOff)).rejects.toThrow("Only a server admin")
+    await db.insert(serverAdmin).values({ userId: OWNER })
+    await updateServerSettings(OWNER, turnOff)
+    expect(await assigneeOf(await addCard("left open"))).toBeNull()
+
+    await updateServerSettings(OWNER, { assignCardsToCreator: true })
+    expect(await assigneeOf(await addCard("mine again"))).toBe(OWNER)
+  })
+
   it("lists the unfinished cards assigned to someone, who must be a project member", async () => {
-    const { project, columns, addCard } = await setUp()
+    const { project, columns } = await setUp()
     const fields = { columnId: columns[0].id, assigneeId: OWNER }
-    await addCard("unassigned")
+    await createCard(OWNER, { ...fields, assigneeId: null, title: "unassigned" })
     await createCard(OWNER, { ...fields, title: "whenever" })
     await createCard(OWNER, { ...fields, title: "later", dueDate: "2027-02-01" })
     await createCard(OWNER, { ...fields, title: "first", dueDate: "2027-01-01" })
