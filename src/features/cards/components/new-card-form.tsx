@@ -41,7 +41,8 @@ export function NewCardForm({ columnId, place, onClose }: NewCardFormProps) {
   // Keys pressed in the pickers also arrive here, although they are drawn outside this element.
   function closeOnEscape(event: KeyboardEvent<HTMLElement>) {
     const isInside = event.currentTarget.contains(event.target as Node)
-    if (event.key === "Escape" && isInside) onClose()
+    // A description can be a lot of work to lose to one key. The cancel button still closes.
+    if (event.key === "Escape" && isInside && !details.description.trim()) onClose()
   }
 
   function submitOnEnter(event: KeyboardEvent) {
@@ -49,6 +50,11 @@ export function NewCardForm({ columnId, place, onClose }: NewCardFormProps) {
     if (event.key !== "Enter" || event.nativeEvent.isComposing) return
     event.preventDefault()
     submit()
+  }
+
+  /** Enter alone starts a new line in the description. */
+  function submitOnModifiedEnter(event: KeyboardEvent) {
+    if (event.ctrlKey || event.metaKey) submitOnEnter(event)
   }
 
   return (
@@ -60,6 +66,7 @@ export function NewCardForm({ columnId, place, onClose }: NewCardFormProps) {
       {/* The pickers contain a form of their own, so they can't be inside this one. */}
       <form
         id={formId}
+        className="grid gap-3"
         onSubmit={(event) => {
           event.preventDefault()
           submit()
@@ -75,7 +82,18 @@ export function NewCardForm({ columnId, place, onClose }: NewCardFormProps) {
           value={title}
           onChange={(event) => setTitle(event.target.value.replace(/\s*\n\s*/g, " "))}
           onKeyDown={submitOnEnter}
-          className="min-h-18 resize-none"
+          className="min-h-11 resize-none"
+        />
+        <Textarea
+          aria-label="Description"
+          placeholder="Description (optional)"
+          readOnly={isPending}
+          value={details.description}
+          onChange={({ target }) =>
+            setDetails((current) => ({ ...current, description: target.value }))
+          }
+          onKeyDown={submitOnModifiedEnter}
+          className="max-h-60 resize-none"
         />
       </form>
       <NewCardDetails value={details} onChange={setDetails} />

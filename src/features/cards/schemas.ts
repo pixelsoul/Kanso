@@ -6,6 +6,7 @@ const cardId = z.uuid()
 const title = requiredText("Title", 200)
 
 const details = {
+  description: z.string().max(20_000, "Description is too long.").optional(),
   priority: z.enum(PRIORITIES).optional(),
   dueDate: z.iso.date().nullable().optional(),
   assigneeId: z.string().max(100).nullable().optional(),
@@ -22,7 +23,6 @@ export const createCardSchema = z.object({
 export const updateCardSchema = z.object({
   cardId,
   title: title.optional(),
-  description: z.string().max(20_000, "Description is too long.").optional(),
   ...details,
 })
 export const moveCardSchema = z.object({

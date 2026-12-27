@@ -105,7 +105,13 @@ describe("boards and cards", () => {
     const own = await createLabel(OWNER, { projectId: project.id, name: "Own", color: "red" })
     const elsewhere = await createProject(OWNER, { name: "Else", key: "E" })
     const foreign = await createLabel(OWNER, { projectId: elsewhere.id, name: "X", color: "red" })
-    const fields = { columnId: columns[0].id, title: "a", priority: "high", dueDate: "2027-01-02" } as const
+    const fields = {
+      columnId: columns[0].id,
+      title: "a",
+      description: "First line\nSecond line",
+      priority: "high",
+      dueDate: "2027-01-02",
+    } as const
 
     const { id } = await createCard(OWNER, { ...fields, labelIds: [own.id, own.id] })
     const found = await db.query.card.findFirst({

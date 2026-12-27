@@ -13,6 +13,7 @@ import { AssigneeSelect } from "./assignee-select"
 import { PrioritySelect } from "./priority-select"
 
 type Details = {
+  description: string
   priority: Priority
   dueDate: string | null
   assigneeId: string | null
@@ -20,6 +21,7 @@ type Details = {
 }
 
 export const EMPTY_DETAILS: Details = {
+  description: "",
   priority: "none",
   dueDate: null,
   assigneeId: null,
@@ -28,7 +30,7 @@ export const EMPTY_DETAILS: Details = {
 
 type NewCardDetailsProps = { value: Details; onChange: Dispatch<SetStateAction<Details>> }
 
-/** Everything about a new card except its title. Nothing is saved until the card is created. */
+/** The details of a new card that are picked, not typed. Nothing is saved until it is created. */
 export function NewCardDetails({ value, onChange }: NewCardDetailsProps) {
   const { projectId } = useBoard()
   const newLabel = useAction(createLabel)
