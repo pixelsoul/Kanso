@@ -1,12 +1,11 @@
 "use client"
 
 import { ChoiceSelect } from "@/components/shared/choice-select"
-import { newTrigger, triggerChoices } from "../choices"
-import type { RuleOptions } from "../describe"
+import { newTrigger, triggerChoices } from "../choices/trigger-choices"
+import type { RuleOptions } from "../rule-options"
 import type { Trigger } from "../schemas"
-import { DaysField } from "./days-field"
-
-const ANY = "any"
+import { NumberField } from "./number-field"
+import { ColumnSelect, LabelSelect, OptionalSelect } from "./rule-selects"
 
 type TriggerFieldsProps = {
   trigger: Trigger
@@ -39,44 +38,62 @@ function Details({ trigger, options, onChange }: Omit<TriggerFieldsProps, "timeZ
   switch (trigger.type) {
     case "created":
       return (
-        <ChoiceSelect
+        <OptionalSelect
           label="Column"
-          options={[{ id: ANY, name: "Any column" }, ...options.columns]}
-          value={trigger.columnId ?? ANY}
-          placeholder="Choose a column"
-          onChange={(id) => onChange({ ...trigger, columnId: id === ANY ? null : id })}
-        />
-      )
-    case "moved":
-      return (
-        <ChoiceSelect
-          label="Column"
+          none="Any column"
           options={options.columns}
           value={trigger.columnId}
-          placeholder="Choose a column"
           onChange={(columnId) => onChange({ ...trigger, columnId })}
         />
       )
-    case "labeled":
+    case "moved":
+    case "entered":
+    case "left":
       return (
-        <ChoiceSelect
-          label="Label"
-          options={options.labels}
+        <ColumnSelect
+          options={options}
+          value={trigger.columnId}
+          onChange={(columnId) => onChange({ ...trigger, columnId })}
+        />
+      )
+    case "crowded":
+      return (
+        <>
+          <ColumnSelect
+            options={options}
+            value={trigger.columnId}
+            onChange={(columnId) => onChange({ ...trigger, columnId })}
+          />
+          <NumberField
+            label="Cards"
+            before="more than"
+            after="cards"
+            min={1}
+            max={1_000}
+            value={trigger.count}
+            onChange={(count) => onChange({ ...trigger, count })}
+          />
+        </>
+      )
+    case "labeled":
+    case "unlabeled":
+      return (
+        <LabelSelect
+          options={options}
           value={trigger.labelId}
-          placeholder="Choose a label"
           onChange={(labelId) => onChange({ ...trigger, labelId })}
         />
       )
     case "due":
       return (
-        <DaysField
+        <NumberField
           label="Days before"
           after="days before it is due"
           value={trigger.daysBefore}
           onChange={(daysBefore) => onChange({ ...trigger, daysBefore })}
         />
       )
-    case "finished":
+    default:
       return null
   }
 }

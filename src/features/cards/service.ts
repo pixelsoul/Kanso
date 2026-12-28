@@ -4,6 +4,11 @@ import { db, type Transaction } from "@/db"
 import { card, cardLabel, project } from "@/db/schema"
 import { record } from "@/features/activity/record"
 import { deleteWithFiles } from "@/features/attachments/service"
+import {
+  happeningsOfEdit,
+  happeningsOfMove,
+  happeningsOfNewCard,
+} from "@/features/automations/happenings"
 import { runAutomations } from "@/features/automations/run"
 import { notifyAboutCard } from "@/features/notifications/notify"
 import {
@@ -74,11 +79,7 @@ export async function createCard(
     }
     await record(tx, userId, place, { type: "card.created", column: column.name })
     if (assigneeId) await notifyAboutCard(tx, userId, created.id, { kind: "assigned" })
-    await runAutomations(tx, userId, created.id, [
-      { type: "created", columnId: column.id },
-      ...labels.map(({ id }) => ({ type: "labeled", labelId: id }) as const),
-      ...(isDone ? [{ type: "finished" } as const] : []),
-    ])
+    await runAutomations(tx, userId, created.id, happeningsOfNewCard(column, labels))
     return created
   })
 }
@@ -89,7 +90,10 @@ export async function updateCard(
 ) {
   const { projectId } = await requireCard(userId, cardId)
   if (changes.assigneeId) await requireAssigneeInProject(projectId, changes.assigneeId)
-  await db.transaction(async (tx) => editCard(tx, userId, await lockCard(tx, cardId), changes))
+  await db.transaction(async (tx) => {
+    const events = await editCard(tx, userId, await lockCard(tx, cardId), changes)
+    await runAutomations(tx, userId, cardId, happeningsOfEdit(events))
+  })
 }
 
 export async function moveCard(
@@ -104,13 +108,8 @@ export async function moveCard(
 
   await db.transaction(async (tx) => {
     const before = await lockCard(tx, cardId)
-    await placeCard(tx, userId, before, target, beforeCardId)
-    if (before.column.id === columnId) return
-    const isFinished = target.isDone && !before.column.isDone
-    await runAutomations(tx, userId, cardId, [
-      { type: "moved", columnId },
-      ...(isFinished ? [{ type: "finished" } as const] : []),
-    ])
+    await placeCard(tx, userId, before, target, { before: beforeCardId })
+    await runAutomations(tx, userId, cardId, happeningsOfMove(before.column, target))
   })
 }
 

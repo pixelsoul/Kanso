@@ -2,12 +2,20 @@
 
 import { ChoiceSelect } from "@/components/shared/choice-select"
 import { Textarea } from "@/components/ui/textarea"
-import { PRIORITIES, PRIORITY_DISPLAY } from "@/features/cards/priorities"
-import type { RuleOptions } from "../describe"
+import type { RuleOptions } from "../rule-options"
 import type { Action } from "../schemas"
-import { DaysField } from "./days-field"
+import { NumberField } from "./number-field"
+import { Pair } from "./pair"
+import { ColumnSelect, LabelSelect, MemberSelect, PrioritySelect } from "./rule-selects"
 
-const PRIORITY_CHOICES = PRIORITIES.map((id) => ({ id, name: PRIORITY_DISPLAY[id].label }))
+const PLACES = [
+  { id: "top" as const, name: "To the top" },
+  { id: "bottom" as const, name: "To the bottom" },
+]
+const DIRECTIONS = [
+  { id: "later" as const, name: "days later" },
+  { id: "earlier" as const, name: "days earlier" },
+]
 
 type ActionDetailsProps = {
   action: Action
@@ -20,29 +28,40 @@ export function ActionDetails({ action, options, onChange }: ActionDetailsProps)
   switch (action.type) {
     case "move":
       return (
+        <Pair>
+          <ChoiceSelect
+            label="Place"
+            options={PLACES}
+            value={action.place ?? "bottom"}
+            onChange={(place) => onChange({ ...action, place })}
+          />
+          <ColumnSelect
+            options={options}
+            value={action.columnId}
+            onChange={(columnId) => onChange({ ...action, columnId })}
+          />
+        </Pair>
+      )
+    case "reorder":
+      return (
         <ChoiceSelect
-          label="Column"
-          options={options.columns}
-          value={action.columnId}
-          placeholder="Choose a column"
-          onChange={(columnId) => onChange({ ...action, columnId })}
+          label="Place"
+          options={PLACES}
+          value={action.place}
+          onChange={(place) => onChange({ ...action, place })}
         />
       )
     case "assign":
       return (
-        <ChoiceSelect
-          label="Member"
-          options={options.members}
+        <MemberSelect
+          options={options}
           value={action.userId}
-          placeholder="Choose someone"
           onChange={(userId) => onChange({ ...action, userId })}
         />
       )
     case "priority":
       return (
-        <ChoiceSelect
-          label="Priority"
-          options={PRIORITY_CHOICES}
+        <PrioritySelect
           value={action.priority}
           onChange={(priority) => onChange({ ...action, priority })}
         />
@@ -50,22 +69,41 @@ export function ActionDetails({ action, options, onChange }: ActionDetailsProps)
     case "addLabel":
     case "removeLabel":
       return (
-        <ChoiceSelect
-          label="Label"
-          options={options.labels}
+        <LabelSelect
+          options={options}
           value={action.labelId}
-          placeholder="Choose a label"
           onChange={(labelId) => onChange({ ...action, labelId })}
         />
       )
     case "setDue":
       return (
-        <DaysField
+        <NumberField
           label="Days later"
           after="days after this happens"
           value={action.days}
           onChange={(days) => onChange({ ...action, days })}
         />
+      )
+    case "shiftDue":
+      return (
+        <>
+          <div className="flex items-center gap-3">
+            <NumberField
+              label="Days"
+              min={1}
+              value={action.days}
+              onChange={(days) => onChange({ ...action, days })}
+            />
+            <ChoiceSelect
+              label="Direction"
+              options={DIRECTIONS}
+              value={action.direction}
+              onChange={(direction) => onChange({ ...action, direction })}
+              className="min-w-0 flex-1"
+            />
+          </div>
+          <Note>Cards without a due date are left alone.</Note>
+        </>
       )
     case "addSubtasks":
       return (
@@ -77,13 +115,50 @@ export function ActionDetails({ action, options, onChange }: ActionDetailsProps)
           onChange={(event) => onChange({ ...action, titles: event.target.value.split("\n") })}
         />
       )
-    case "remind":
+    case "comment":
       return (
-        <p className="text-sm text-muted-foreground">
-          Only if this server sends email, and unless they turned reminders off in their account.
-        </p>
+        <Textarea
+          aria-label="Comment"
+          placeholder="What the comment says"
+          required
+          maxLength={5_000}
+          value={action.body}
+          onChange={(event) => onChange({ ...action, body: event.target.value })}
+        />
       )
+    case "email":
+      return (
+        <>
+          <MemberSelect
+            options={options}
+            value={action.userId}
+            onChange={(userId) => onChange({ ...action, userId })}
+          />
+          <Textarea
+            aria-label="Message"
+            placeholder="What the email says"
+            required
+            maxLength={1_000}
+            value={action.message}
+            onChange={(event) => onChange({ ...action, message: event.target.value })}
+          />
+          <EmailNote />
+        </>
+      )
+    case "remind":
+      return <EmailNote />
     default:
       return null
   }
 }
+
+const Note = ({ children }: { children: string }) => (
+  <p className="text-sm text-muted-foreground">{children}</p>
+)
+
+const EmailNote = () => (
+  <Note>
+    Only if this server sends email, and unless they turned messages from automations off in their
+    account.
+  </Note>
+)

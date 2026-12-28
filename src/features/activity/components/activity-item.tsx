@@ -1,8 +1,8 @@
 import { format } from "date-fns"
-import { Zap } from "lucide-react"
 import { UserAvatar } from "@/features/avatars/components/user-avatar"
 import type { ActivityEntry } from "../queries"
 import { whoDid } from "../who-did"
+import { AutomationAvatar } from "./automation-avatar"
 import { EventPlace } from "./event-place"
 import { EventText } from "./event-text"
 import { LostCards } from "./lost-cards"
@@ -14,9 +14,7 @@ export function ActivityItem({ entry, projectKey }: ActivityItemProps) {
   return (
     <li className="flex gap-4 px-5 py-4">
       {isAutomatic ? (
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground">
-          <Zap aria-hidden className="size-4" />
-        </span>
+        <AutomationAvatar className="size-8" />
       ) : (
         <UserAvatar user={actor} className="size-8" />
       )}

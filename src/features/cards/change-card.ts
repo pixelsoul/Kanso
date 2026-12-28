@@ -1,11 +1,12 @@
 import { and, asc, eq } from "drizzle-orm"
 import type { Transaction } from "@/db"
-import { board, boardColumn, card, cardLabel, subtask } from "@/db/schema"
+import { board, boardColumn, card, cardLabel, comment, subtask } from "@/db/schema"
 import { record } from "@/features/activity/record"
+import { currentVia, isAutomatic } from "@/features/activity/via"
 import { noticesOf } from "@/features/notifications/card-notice"
 import { notifyAboutCard } from "@/features/notifications/notify"
 import { NotFoundError } from "@/lib/errors"
-import { positionBefore } from "@/lib/position"
+import { positionAtStart, positionBefore } from "@/lib/position"
 import { cardChanges } from "./card-changes"
 
 /**
@@ -65,6 +66,7 @@ type Fields = Pick<
   "title" | "description" | "priority" | "dueDate" | "assigneeId"
 >
 
+/** Returns what changed. */
 export async function editCard(
   tx: Transaction,
   actor: Actor,
@@ -82,18 +84,24 @@ export async function editCard(
   const events = await cardChanges(tx, before, changes)
   await record(tx, actor, before.place, ...events)
   await notifyAboutCard(tx, actor, before.id, ...noticesOf(events))
+  return events
 }
 
 type Column = Pick<typeof boardColumn.$inferSelect, "id" | "name" | "isDone">
+
+/** Before another card, or at the bottom if that is null or gone. */
+type Where = "top" | { before: string | null }
 
 export async function placeCard(
   tx: Transaction,
   actor: Actor,
   { id, column: from, doneAt, place }: LockedCard,
   to: Column,
-  beforeCardId: string | null,
+  where: Where,
 ) {
-  const position = positionBefore(await lockSiblings(tx, to.id), id, beforeCardId)
+  const siblings = (await lockSiblings(tx, to.id)).filter((sibling) => sibling.id !== id)
+  const position =
+    where === "top" ? positionAtStart(siblings) : positionBefore(siblings, id, where.before)
   // Moving between columns for done cards doesn't finish a card again.
   const finishedAt = from.isDone ? doneAt : new Date()
   await tx
@@ -136,4 +144,35 @@ export async function addSubtask(
 ) {
   await tx.insert(subtask).values({ cardId, title })
   await record(tx, actor, place, { type: "subtask.created", name: title })
+}
+
+/** Returns whether that finished the last open subtask of the card, which must be locked. */
+export async function checkSubtask(
+  tx: Transaction,
+  actor: Actor,
+  { id: cardId, place }: Pick<LockedCard, "id" | "place">,
+  { id, title }: { id: string; title: string },
+  isDone: boolean,
+) {
+  const changed = await tx
+    .update(subtask)
+    .set({ isDone })
+    .where(and(eq(subtask.id, id), eq(subtask.isDone, !isDone)))
+    .returning({ id: subtask.id })
+  if (changed.length === 0) return false
+  await record(tx, actor, place, { type: "subtask.done", name: title, isDone })
+  const isOpen = and(eq(subtask.cardId, cardId), eq(subtask.isDone, false))
+  return isDone && (await tx.$count(subtask, isOpen)) === 0
+}
+
+export async function commentOnCard(
+  tx: Transaction,
+  actor: Actor,
+  { id: cardId, place }: Pick<LockedCard, "id" | "place">,
+  body: string,
+) {
+  const author = isAutomatic() ? { isAutomatic: true } : { authorId: actor, via: currentVia() }
+  await tx.insert(comment).values({ cardId, body, ...author })
+  await record(tx, actor, place, { type: "comment.created" })
+  await notifyAboutCard(tx, actor, cardId, { kind: "commented", body })
 }

@@ -55,13 +55,18 @@ their text. The log is deleted along with the project, and is not part of export
 **Automations** in a board's menu are rules that work on its cards by themselves, such as "When a card
 moves to Review, assign it to Anna". All members can manage them, and turn one off without deleting it.
 
-- **When**: a card is added, moves to a column, gets a label, is finished, or its due date comes up, on
-  the day itself or some days before.
-- **Then**, in up to 10 steps: move the card, assign or unassign it, set the priority or due date, add or
-  remove a label, add subtasks, or email its assignee a reminder.
+- **When**: a card is added, moves, enters or leaves a column, or brings a column over a number of cards;
+  it is finished or reopened; it gets or loses a label; its priority, assignee or due date changes; all
+  its subtasks are finished; someone comments; or its due date comes up, on the day itself or before.
+- **Only if**, which you can leave out: the column, label, priority, assignee, due date, unfinished
+  subtasks, or who did it. All conditions must be met.
+- **Then**, in up to 10 steps: move the card, to the top or bottom; assign or unassign it; set the
+  priority; add or remove a label; set, move or remove the due date; add or finish subtasks; write a
+  comment; or email its assignee a reminder, or anyone in the project a message.
 
-What a rule does never sets off another rule, so they can't go round in circles. It makes no difference
-whether a person or an AI app set off the rule. The activity log shows what was done by **An automation**.
+What a rule does never sets off another rule, so they can't go round in circles, and which rules run
+is decided before the first of them changes the card. It makes no difference whether a person or an AI app
+set off the rule. The activity log shows what was done by **An automation**.
 If a column, label or member a rule uses is gone, it skips that step and the page says so.
 
 Rules about due dates run as the day begins in the **Time zone** under **Server settings**. Set it, as

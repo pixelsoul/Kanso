@@ -1,13 +1,16 @@
 import { and, eq, inArray, isNull, ne, or, type SQL } from "drizzle-orm"
 import type { Transaction } from "@/db"
 import { card, comment, notificationChoice, projectMember } from "@/db/schema"
+import type { CardNotice } from "./card-notice"
 import type { NotificationKind } from "./kinds"
 import { getNotificationRules } from "./queries"
 
 type People = Pick<typeof card.$inferSelect, "id" | "assigneeId" | "createdById">
 
 /** Who has something to do with a card. */
-export async function peopleOnCard(tx: Transaction, kind: NotificationKind, about: People) {
+export async function peopleOnCard(tx: Transaction, notice: CardNotice, about: People) {
+  const { kind } = notice
+  if (kind === "reminded" && notice.to) return [notice.to]
   if (kind === "assigned" || kind === "reminded") return [about.assigneeId]
   const people = [about.assigneeId, about.createdById]
   if (kind !== "commented") return people
@@ -22,7 +25,11 @@ export async function peopleOnCard(tx: Transaction, kind: NotificationKind, abou
 export async function membersWanting(
   tx: Transaction,
   kind: NotificationKind,
-  { projectId, actorId, among }: { projectId: string; actorId: string | null; among: SQL | undefined },
+  {
+    projectId,
+    actorId,
+    among,
+  }: { projectId: string; actorId: string | null; among: SQL | undefined },
 ) {
   const rule = (await getNotificationRules(tx))[kind]
   if (rule === "never") return []

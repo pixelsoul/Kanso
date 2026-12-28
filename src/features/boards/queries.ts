@@ -55,6 +55,7 @@ export async function getBoard(boardId: string) {
                   createdAt: true,
                   authorId: true,
                   authorName: true,
+                  isAutomatic: true,
                 },
                 with: { author: PERSON },
                 orderBy: asc(comment.createdAt),

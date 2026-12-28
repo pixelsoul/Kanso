@@ -29,8 +29,8 @@ export const NOTIFICATIONS: Record<NotificationKind, Details> = {
     rule: "on",
   },
   reminded: {
-    label: "Reminders",
-    description: "An automation of a board reminds you of a card assigned to you.",
+    label: "Messages from automations",
+    description: "Reminders and other messages that a board’s automations are set to send you.",
     rule: "on",
   },
   commented: {

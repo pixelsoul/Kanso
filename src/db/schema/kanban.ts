@@ -55,10 +55,7 @@ export const projectMember = pgTable(
     isFavorite: boolean().notNull().default(false),
     ...timestamps,
   },
-  (table) => [
-    primaryKey({ columns: [table.projectId, table.userId] }),
-    index().on(table.userId),
-  ],
+  (table) => [primaryKey({ columns: [table.projectId, table.userId] }), index().on(table.userId)],
 )
 
 /** The link that lets people join a project. Each project has at most one. */
@@ -181,6 +178,8 @@ export const comment = pgTable(
     authorName: text(),
     /** The app that wrote it for them, if it wasn't they themselves. */
     via: text(),
+    /** A rule of the board wrote it, so it has no author. */
+    isAutomatic: boolean().notNull().default(false),
     body: text().notNull(),
     ...timestamps,
   },

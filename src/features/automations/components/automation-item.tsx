@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { useAction } from "@/hooks/use-action"
 import { deleteAutomation, switchAutomation, updateAutomation } from "../actions"
-import { describeRule, isBroken, type RuleOptions } from "../describe"
+import { describeRule, isBroken } from "../describe"
 import type { Automation } from "../queries"
+import type { RuleOptions } from "../rule-options"
 import { RuleDialog } from "./rule-dialog"
 
 type AutomationItemProps = { automation: Automation; options: RuleOptions; timeZone: string }

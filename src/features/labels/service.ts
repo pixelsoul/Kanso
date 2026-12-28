@@ -95,6 +95,8 @@ export async function setCardLabel(
 
   await db.transaction(async (tx) => {
     const isChanged = await labelCard(tx, userId, card, foundLabel, attached)
-    if (isChanged && attached) await runAutomations(tx, userId, cardId, [{ type: "labeled", labelId }])
+    if (!isChanged) return
+    const type = attached ? "labeled" : "unlabeled"
+    await runAutomations(tx, userId, cardId, [{ type, labelId }])
   })
 }

@@ -1,15 +1,10 @@
 import { asc, eq, type SQL } from "drizzle-orm"
 import { db } from "@/db"
+import { AN_AUTOMATION } from "@/features/activity/who-did"
 import { board, boardColumn, card, comment, project, subtask } from "@/db/schema"
 import { requireBoard, requireProject } from "@/features/projects/access"
 import { NotFoundError } from "@/lib/errors"
-import {
-  FORMAT,
-  FORMAT_VERSION,
-  type Content,
-  type TransferBoard,
-  type TransferOf,
-} from "./format"
+import { FORMAT, FORMAT_VERSION, type Content, type TransferBoard, type TransferOf } from "./format"
 
 const HEADER = { format: FORMAT, version: FORMAT_VERSION } as const
 
@@ -87,7 +82,7 @@ const loadBoards = (where: SQL) =>
                 orderBy: asc(subtask.createdAt),
               },
               comments: {
-                columns: { body: true, authorName: true, createdAt: true },
+                columns: { body: true, authorName: true, isAutomatic: true, createdAt: true },
                 with: { author: NAME },
                 orderBy: asc(comment.createdAt),
               },
@@ -117,8 +112,8 @@ function toTransferCard({ assignee, cardLabels, comments, doneAt, ...details }: 
     doneAt: doneAt?.toISOString() ?? null,
     assignee: assignee?.name ?? null,
     labels: cardLabels.map(({ label }) => label.name),
-    comments: comments.map(({ author, authorName, body, createdAt }) => ({
-      author: author?.name ?? authorName,
+    comments: comments.map(({ isAutomatic, author, authorName, body, createdAt }) => ({
+      author: isAutomatic ? AN_AUTOMATION : (author?.name ?? authorName),
       body,
       createdAt: createdAt.toISOString(),
     })),

@@ -1,13 +1,13 @@
 import { asc, eq } from "drizzle-orm"
 import { db } from "@/db"
 import { automation, boardColumn, label, projectMember, user } from "@/db/schema"
-import type { RuleOptions } from "./describe"
+import type { RuleOptions } from "./rule-options"
 
 /** Call `requireBoard` first: this does not check access. */
 export async function listAutomations(boardId: string) {
   return db.query.automation.findMany({
     where: eq(automation.boardId, boardId),
-    columns: { id: true, trigger: true, actions: true, isOn: true },
+    columns: { id: true, trigger: true, conditions: true, actions: true, isOn: true },
     orderBy: asc(automation.createdAt),
   })
 }

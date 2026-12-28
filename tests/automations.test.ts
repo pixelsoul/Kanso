@@ -1,37 +1,23 @@
-import { asc, eq } from "drizzle-orm"
+import { asc } from "drizzle-orm"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { db } from "@/db"
-import {
-  automation,
-  boardColumn,
-  card,
-  emailOutbox,
-  emailSettings,
-  project,
-  serverAdmin,
-  serverSettings,
-  subtask,
-  user,
-} from "@/db/schema"
+import { automation, emailOutbox, emailSettings, subtask } from "@/db/schema"
 import { listActivity } from "@/features/activity/queries"
 import { describeRule, isBroken } from "@/features/automations/describe"
 import { getRuleOptions, listAutomations } from "@/features/automations/queries"
 import { runDueAutomations } from "@/features/automations/run-due"
-import { createAutomationSchema, type Action, type Trigger } from "@/features/automations/schemas"
 import {
   createAutomation,
   deleteAutomation,
   switchAutomation,
   updateAutomation,
 } from "@/features/automations/service"
-import { createBoard } from "@/features/boards/service"
-import { createCard, moveCard, updateCard } from "@/features/cards/service"
-import { createLabel, deleteLabel, setCardLabel } from "@/features/labels/service"
-import { addMember } from "@/features/members/add-member"
+import { updateCard } from "@/features/cards/service"
+import { deleteLabel, setCardLabel } from "@/features/labels/service"
 import { removeMember } from "@/features/members/service"
-import { createProject } from "@/features/projects/service"
 import { updateServerSettingsSchema } from "@/features/server-settings/schemas"
 import { updateServerSettings } from "@/features/server-settings/service"
+import { ANNA, BEN, EVE, read, resetUsers, setUp } from "./automation-board"
 
 vi.mock("@/db", async () => {
   const { createTestDatabase } = await import("./database")
@@ -41,41 +27,8 @@ vi.mock("@/lib/env", () => ({
   env: { APP_URL: "http://kanban.test", UPLOADS_DIR: "unused", MAX_UPLOAD_MB: 1 },
 }))
 
-const [ANNA, BEN, EVE] = ["Anna", "Ben", "Eve"]
-
-beforeEach(async () => {
-  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-06-10T12:00:00Z") })
-  for (const table of [project, serverSettings, emailSettings, emailOutbox, user]) {
-    await db.delete(table)
-  }
-  await db
-    .insert(user)
-    .values([ANNA, BEN, EVE].map((id) => ({ id, name: id, email: `${id}@example.com` })))
-  await db.insert(serverAdmin).values({ userId: ANNA })
-  await updateServerSettings(ANNA, { timeZone: "UTC", assignCardsToCreator: false })
-})
+beforeEach(resetUsers)
 afterEach(() => void vi.useRealTimers())
-
-async function setUp() {
-  const { id: projectId } = await createProject(ANNA, { name: "Shop", key: "SHOP" })
-  await db.transaction((tx) => addMember(tx, { projectId, userId: BEN, role: "member" }))
-  const { id: boardId } = await createBoard(ANNA, { projectId, name: "Work" })
-  const [todo, doing, done] = await db.query.boardColumn.findMany({
-    where: eq(boardColumn.boardId, boardId),
-    orderBy: asc(boardColumn.position),
-  })
-  const bug = await createLabel(ANNA, { projectId, name: "Bug", color: "red" })
-  const when = (trigger: Trigger, ...actions: Action[]) =>
-    createAutomation(ANNA, createAutomationSchema.parse({ boardId, trigger, actions }))
-  const add = async (more = {}) =>
-    (await createCard(ANNA, { columnId: todo.id, title: "Card", ...more })).id
-  const move = (cardId: string, columnId: string, who = ANNA) =>
-    moveCard(who, { cardId, columnId, beforeCardId: null })
-  return { projectId, boardId, todo, doing, done, bug, when, add, move }
-}
-
-const read = (cardId: string) =>
-  db.query.card.findFirst({ where: eq(card.id, cardId), with: { cardLabels: true } })
 
 it("does all steps when a card moves, and says a rule did it", async () => {
   const { projectId, doing, bug, when, add, move } = await setUp()
@@ -252,6 +205,7 @@ it("lets only members manage rules that fit the board", async () => {
   const other = await setUp()
   const rule = {
     trigger: { type: "finished" } as const,
+    conditions: [],
     actions: [{ type: "clearDue" } as const],
   }
   await expect(createAutomation(EVE, { boardId, ...rule })).rejects.toThrow("Board not found")
@@ -260,7 +214,7 @@ it("lets only members manage rules that fit the board", async () => {
   ).rejects.toThrow("is gone")
   await expect(when(rule.trigger, { type: "assign", userId: EVE })).rejects.toThrow("is gone")
   await expect(when({ type: "due", daysBefore: 0 }, { type: "assignActor" })).rejects.toThrow(
-    "Nobody",
+    "comes by itself",
   )
 
   await when(rule.trigger, ...rule.actions)

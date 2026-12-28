@@ -2,19 +2,17 @@ import { and, asc, eq } from "drizzle-orm"
 import type { Transaction } from "@/db"
 import { automation, boardColumn, card } from "@/db/schema"
 import { actAutomatically } from "@/features/activity/via"
+import { isMet, loadFacts } from "./conditions"
+import { isSetOffBy, type Happening } from "./happenings"
 import { perform } from "./perform"
-import type { Rule, Trigger } from "./schemas"
+import type { Rule } from "./schemas"
 
-/** What just happened to a card. */
-export type Happening =
-  | { type: "created" | "moved"; columnId: string }
-  | { type: "labeled"; labelId: string }
-  | { type: "finished" }
+type StoredRule = Rule & { id: string }
 
 /**
  * Runs the board's rules for what someone just did to a card, in the same transaction. Only the
  * services for people call this, so what a rule does never sets off another, and none can go round
- * in circles.
+ * in circles. Which rules run is decided before the first does anything, for the same reason.
  */
 export async function runAutomations(
   tx: Transaction,
@@ -22,31 +20,48 @@ export async function runAutomations(
   cardId: string,
   happenings: Happening[],
 ) {
-  const rules = await tx
-    .select({ id: automation.id, trigger: automation.trigger, actions: automation.actions })
+  if (happenings.length === 0) return
+  const rules: StoredRule[] = await tx
+    .select({
+      id: automation.id,
+      trigger: automation.trigger,
+      conditions: automation.conditions,
+      actions: automation.actions,
+    })
     .from(automation)
     .innerJoin(boardColumn, eq(boardColumn.boardId, automation.boardId))
     .innerJoin(card, eq(card.columnId, boardColumn.id))
     .where(and(eq(card.id, cardId), automation.isOn))
     .orderBy(asc(automation.createdAt))
-  for (const rule of rules) {
-    if (happenings.some((happening) => isSetOffBy(rule.trigger, happening))) {
-      await runRule(tx, actor, cardId, rule)
-    }
+  const concerned = rules.filter(({ trigger }) =>
+    happenings.some((happening) => isSetOffBy(trigger, happening)),
+  )
+  for (const rule of await whoseConditionsAreMet(tx, actor, cardId, concerned)) {
+    await runRule(tx, actor, cardId, rule)
   }
 }
 
-function isSetOffBy(trigger: Trigger, happening: Happening) {
-  if (trigger.type === "created" && happening.type === "created") {
-    return trigger.columnId === null || trigger.columnId === happening.columnId
+export async function whoseConditionsAreMet<T extends Rule>(
+  tx: Transaction,
+  actor: string | null,
+  cardId: string,
+  rules: T[],
+) {
+  if (rules.length === 0) return []
+  const facts = await loadFacts(tx, actor, cardId)
+  if (!facts) return []
+  const met: T[] = []
+  for (const rule of rules) {
+    const isReady = rule.conditions.every((condition) => isMet(condition, facts))
+    if (isReady && (await isCrowded(tx, rule.trigger))) met.push(rule)
   }
-  if (trigger.type === "moved" && happening.type === "moved") {
-    return trigger.columnId === happening.columnId
-  }
-  if (trigger.type === "labeled" && happening.type === "labeled") {
-    return trigger.labelId === happening.labelId
-  }
-  return trigger.type === "finished" && happening.type === "finished"
+  return met
+}
+
+/** Only rules about a crowded column ask for this. */
+async function isCrowded(tx: Transaction, trigger: Rule["trigger"]) {
+  if (trigger.type !== "crowded") return true
+  return (await tx.$count(card, eq(card.columnId, trigger.columnId))) > trigger.count
 }
 
 /** All steps of a rule happen, or none. If it fails, what people did themselves still goes through. */
@@ -54,7 +69,7 @@ export async function runRule(
   tx: Transaction,
   actor: string | null,
   cardId: string,
-  { id, actions }: Pick<Rule, "actions"> & { id: string },
+  { id, actions }: Pick<StoredRule, "id" | "actions">,
 ) {
   try {
     await actAutomatically(() =>

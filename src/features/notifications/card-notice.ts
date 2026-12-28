@@ -4,7 +4,8 @@ import type { ActivityEvent } from "@/features/activity/events"
 /** Something about a card that people may want to know. */
 export type CardNotice =
   | { kind: "assigned" }
-  | { kind: "reminded"; dueDate: string | null }
+  /** From an automation, to the assignee unless it names someone else. */
+  | { kind: "reminded"; dueDate: string | null; to?: string; message?: string }
   | { kind: "commented"; body: string }
   | { kind: "finished" | "moved"; column: string }
   | { kind: "rescheduled"; dueDate: string | null }
@@ -16,7 +17,10 @@ export function describeNotice(notice: CardNotice, who: string, code: string) {
     case "assigned":
       return `${who} assigned ${code} to you`
     case "reminded":
-      return notice.dueDate ? `Reminder: ${code} is due on ${day(notice.dueDate)}` : `Reminder: ${code}`
+      if (notice.message) return `${who} has a message about ${code}`
+      return notice.dueDate
+        ? `Reminder: ${code} is due on ${day(notice.dueDate)}`
+        : `Reminder: ${code}`
     case "commented":
       return `${who} commented on ${code}`
     case "finished":
@@ -27,6 +31,12 @@ export function describeNotice(notice: CardNotice, who: string, code: string) {
         ? `${who} set the due date of ${code} to ${day(notice.dueDate)}`
         : `${who} removed the due date of ${code}`
   }
+}
+
+/** What someone wrote, to show along with it. */
+export function quoteOf(notice: CardNotice) {
+  if (notice.kind === "commented") return notice.body
+  return notice.kind === "reminded" ? notice.message : undefined
 }
 
 /** What an edit is worth telling people about. */

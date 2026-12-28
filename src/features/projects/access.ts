@@ -98,6 +98,7 @@ export async function requireAutomation(userId: string, automationId: string) {
     .select({
       id: automation.id,
       trigger: automation.trigger,
+      conditions: automation.conditions,
       actions: automation.actions,
       isOn: automation.isOn,
       board: { id: board.id, projectId: board.projectId },

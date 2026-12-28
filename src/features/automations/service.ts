@@ -7,6 +7,7 @@ import { requireAutomation, requireBoard } from "@/features/projects/access"
 import { getToday } from "@/features/server-settings/today"
 import { AppError } from "@/lib/errors"
 import { describeRule, isBroken } from "./describe"
+import { lacksActor } from "./needs-actor"
 import { getRuleOptions } from "./queries"
 import type {
   createAutomationSchema,
@@ -24,39 +25,39 @@ async function checkRule(board: { id: string; projectId: string }, rule: Rule) {
   if (isBroken(rule, options)) {
     throw new AppError("Something this rule uses is gone. Choose something else.")
   }
-  if (rule.trigger.type === "due" && rule.actions.some(({ type }) => type === "assignActor")) {
-    throw new AppError("Nobody sets off a due date, so choose who to assign the card to.")
+  if (lacksActor(rule)) {
+    throw new AppError("A due date comes by itself, so a rule about it can’t use who did it.")
   }
   return describeRule(rule, options)
 }
 
 export async function createAutomation(
   userId: string,
-  { boardId, trigger, actions }: z.output<typeof createAutomationSchema>,
+  { boardId, ...content }: z.output<typeof createAutomationSchema>,
 ) {
   const board = await requireBoard(userId, boardId)
-  const rule = await checkRule(board, { trigger, actions })
+  const rule = await checkRule(board, content)
   if ((await db.$count(automation, eq(automation.boardId, boardId))) >= MAX_RULES) {
     throw new AppError(`A board can have up to ${MAX_RULES} automations.`)
   }
   const activeFrom = await getToday()
   await db.transaction(async (tx) => {
-    await tx.insert(automation).values({ boardId, trigger, actions, activeFrom })
+    await tx.insert(automation).values({ boardId, ...content, activeFrom })
     await record(tx, userId, board.place, { type: "automation.created", rule })
   })
 }
 
 export async function updateAutomation(
   userId: string,
-  { automationId, trigger, actions }: z.output<typeof updateAutomationSchema>,
+  { automationId, ...content }: z.output<typeof updateAutomationSchema>,
 ) {
   const { board, place } = await requireAutomation(userId, automationId)
-  const rule = await checkRule(board, { trigger, actions })
+  const rule = await checkRule(board, content)
   const activeFrom = await getToday()
   await db.transaction(async (tx) => {
     await tx
       .update(automation)
-      .set({ trigger, actions, activeFrom })
+      .set({ ...content, activeFrom })
       .where(eq(automation.id, automationId))
     await record(tx, userId, place, { type: "automation.changed", rule })
   })

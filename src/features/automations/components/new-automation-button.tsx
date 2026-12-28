@@ -5,12 +5,13 @@ import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAction } from "@/hooks/use-action"
 import { createAutomation } from "../actions"
-import type { RuleOptions } from "../describe"
+import type { RuleOptions } from "../rule-options"
 import type { Rule } from "../schemas"
 import { RuleDialog } from "./rule-dialog"
 
 const START: Rule = {
   trigger: { type: "created", columnId: null },
+  conditions: [],
   actions: [{ type: "priority", priority: "medium" }],
 }
 

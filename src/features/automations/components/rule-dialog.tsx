@@ -1,16 +1,17 @@
 "use client"
 
 import { useState } from "react"
-import { Plus } from "lucide-react"
 import { FormDialog } from "@/components/shared/form-dialog"
-import { Button } from "@/components/ui/button"
-import { newAction } from "../choices"
-import type { RuleOptions } from "../describe"
-import type { Action, Rule } from "../schemas"
+import { useKeyedList } from "@/hooks/use-keyed-list"
+import { newAction } from "../choices/action-choices"
+import { newCondition } from "../choices/condition-choices"
+import { describeRule } from "../describe"
+import type { RuleOptions } from "../rule-options"
+import { MAX_ACTIONS, MAX_CONDITIONS, type Action, type Rule } from "../schemas"
 import { ActionFields } from "./action-fields"
+import { ConditionFields } from "./condition-fields"
+import { PartList } from "./part-list"
 import { TriggerFields } from "./trigger-fields"
-
-const MAX_STEPS = 10
 
 type RuleDialogProps = {
   title: string
@@ -35,20 +36,9 @@ export function RuleDialog({
   onClose,
 }: RuleDialogProps) {
   const [trigger, setTrigger] = useState(initialRule.trigger)
-  const [steps, setSteps] = useState(() =>
-    initialRule.actions.map((action, key) => ({ key, action })),
-  )
-
-  const change = (key: number, action: Action) =>
-    setSteps(steps.map((step) => (step.key === key ? { key, action } : step)))
-  const add = () =>
-    setSteps([
-      ...steps,
-      {
-        key: Math.max(...steps.map((step) => step.key)) + 1,
-        action: newAction("priority", options),
-      },
-    ])
+  const conditions = useKeyedList(initialRule.conditions)
+  const steps = useKeyedList(initialRule.actions)
+  const rule = { trigger, conditions: conditions.values, actions: steps.values.map(tidy) }
 
   return (
     <FormDialog
@@ -56,9 +46,9 @@ export function RuleDialog({
       onOpenChange={(isOpen) => !isOpen && onClose()}
       title={title}
       submitLabel={submitLabel}
-      className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+      className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg"
       isPending={isPending}
-      onSubmit={() => onSubmit({ trigger, actions: steps.map((step) => tidy(step.action)) })}
+      onSubmit={() => onSubmit(rule)}
     >
       <fieldset className="grid min-w-0 grid-cols-1 gap-3">
         <legend className="mb-2 font-medium">When</legend>
@@ -69,30 +59,43 @@ export function RuleDialog({
           onChange={setTrigger}
         />
       </fieldset>
-      <fieldset className="grid min-w-0 grid-cols-1 gap-3">
-        <legend className="mb-2 font-medium">Then</legend>
-        <ol className="grid grid-cols-1 gap-3">
-          {steps.map(({ key, action }) => (
-            <ActionFields
-              key={key}
-              action={action}
-              trigger={trigger}
-              options={options}
-              onChange={(changed) => change(key, changed)}
-              onRemove={
-                steps.length > 1
-                  ? () => setSteps(steps.filter((step) => step.key !== key))
-                  : undefined
-              }
-            />
-          ))}
-        </ol>
-        {steps.length < MAX_STEPS && (
-          <Button type="button" variant="ghost" className="justify-self-start" onClick={add}>
-            <Plus /> Add step
-          </Button>
-        )}
-      </fieldset>
+      <PartList
+        title="Only if"
+        addLabel="Add condition"
+        onAdd={() => conditions.add(newCondition("priority", options))}
+        isFull={conditions.items.length >= MAX_CONDITIONS}
+      >
+        {conditions.items.map(({ key, value }) => (
+          <ConditionFields
+            key={key}
+            condition={value}
+            trigger={trigger}
+            options={options}
+            onChange={(changed) => conditions.change(key, changed)}
+            onRemove={() => conditions.remove(key)}
+          />
+        ))}
+      </PartList>
+      <PartList
+        title="Then"
+        addLabel="Add step"
+        onAdd={() => steps.add(newAction("priority", options))}
+        isFull={steps.items.length >= MAX_ACTIONS}
+      >
+        {steps.items.map(({ key, value }) => (
+          <ActionFields
+            key={key}
+            action={value}
+            trigger={trigger}
+            options={options}
+            onChange={(changed) => steps.change(key, changed)}
+            onRemove={steps.items.length > 1 ? () => steps.remove(key) : undefined}
+          />
+        ))}
+      </PartList>
+      <p className="rounded-xl bg-muted p-4 leading-relaxed break-words text-muted-foreground">
+        {describeRule(rule, options)}
+      </p>
     </FormDialog>
   )
 }

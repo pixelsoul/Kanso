@@ -1,8 +1,10 @@
-import { and, eq } from "drizzle-orm"
+import { and, asc, eq } from "drizzle-orm"
 import type { Transaction } from "@/db"
-import { boardColumn, label, projectMember } from "@/db/schema"
+import { boardColumn, label, projectMember, subtask } from "@/db/schema"
 import {
   addSubtask,
+  checkSubtask,
+  commentOnCard,
   editCard,
   labelCard,
   lockCard,
@@ -12,7 +14,7 @@ import {
 import { notifyAboutCard } from "@/features/notifications/notify"
 import { getToday } from "@/features/server-settings/today"
 import { shiftDay } from "@/lib/shift-day"
-import type { Action } from "./schemas"
+import type { Action, CARD_PLACES } from "./schemas"
 
 /**
  * Does one step of a rule. A step that has nothing to change, or whose column, label or member is
@@ -23,19 +25,22 @@ export async function perform(
   actor: string | null,
   cardId: string,
   action: Action,
-) {
+): Promise<unknown> {
   // Read again for each step, as the one before may have changed the card.
   const card = await lockCard(tx, cardId)
   switch (action.type) {
     case "move": {
       const column = await findColumn(tx, card, action.columnId)
-      if (column && column.id !== card.column.id) await placeCard(tx, actor, card, column, null)
-      return
+      if (!column || (column.id === card.column.id && !action.place)) return
+      return placeCard(tx, actor, card, column, whereIn(action.place))
     }
+    case "reorder":
+      return placeCard(tx, actor, card, card.column, whereIn(action.place))
     case "assign":
       return assign(tx, actor, card, action.userId)
     case "assignActor":
-      return actor ? assign(tx, actor, card, actor) : undefined
+      if (actor) await assign(tx, actor, card, actor)
+      return
     case "unassign":
       return editCard(tx, actor, card, { assigneeId: null })
     case "priority":
@@ -48,16 +53,45 @@ export async function perform(
     }
     case "setDue":
       return editCard(tx, actor, card, { dueDate: shiftDay(await getToday(tx), action.days) })
+    case "shiftDue": {
+      if (!card.dueDate) return
+      const days = action.direction === "later" ? action.days : -action.days
+      return editCard(tx, actor, card, { dueDate: shiftDay(card.dueDate, days) })
+    }
     case "clearDue":
       return editCard(tx, actor, card, { dueDate: null })
     case "addSubtasks":
       for (const title of action.titles) await addSubtask(tx, actor, card, title)
       return
+    case "finishSubtasks":
+      for (const open of await findOpenSubtasks(tx, cardId)) {
+        await checkSubtask(tx, actor, card, open, true)
+      }
+      return
+    case "comment":
+      return commentOnCard(tx, actor, card, action.body)
+    case "email":
+      return notifyAboutCard(tx, null, cardId, {
+        kind: "reminded",
+        dueDate: card.dueDate,
+        to: action.userId,
+        message: action.message,
+      })
     case "remind":
       // Whoever set off the rule wants the reminder as much as anyone.
       return notifyAboutCard(tx, null, cardId, { kind: "reminded", dueDate: card.dueDate })
   }
 }
+
+const whereIn = (place?: (typeof CARD_PLACES)[number]) =>
+  place === "top" ? place : { before: null }
+
+const findOpenSubtasks = (tx: Transaction, cardId: string) =>
+  tx
+    .select({ id: subtask.id, title: subtask.title })
+    .from(subtask)
+    .where(and(eq(subtask.cardId, cardId), eq(subtask.isDone, false)))
+    .orderBy(asc(subtask.createdAt))
 
 async function assign(tx: Transaction, actor: string | null, card: LockedCard, userId: string) {
   // Someone who has the card already shouldn't see it as new again.

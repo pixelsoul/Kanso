@@ -1,18 +1,19 @@
 import { eq } from "drizzle-orm"
 import type { Transaction } from "@/db"
+import { AN_AUTOMATION } from "@/features/activity/who-did"
 import { currentVia, isAutomatic } from "@/features/activity/via"
 import { board, boardColumn, card, project, user } from "@/db/schema"
 import { cardPath } from "@/features/cards/card-path"
 import { getActiveSettings } from "@/features/email/queries"
 import { queueEmails } from "@/features/email/outbox"
 import type { Message } from "@/features/email/message"
-import { describeNotice, type CardNotice } from "./card-notice"
+import { describeNotice, quoteOf, type CardNotice } from "./card-notice"
 import { isOneOf, isProjectAdmin, membersWanting, peopleOnCard } from "./recipients"
 
 // Call these after the change, in its transaction.
 
 async function nameOf(tx: Transaction, userId: string | null) {
-  if (!userId || isAutomatic()) return "An automation"
+  if (!userId || isAutomatic()) return AN_AUTOMATION
   const [{ name }] = await tx.select({ name: user.name }).from(user).where(eq(user.id, userId))
   const via = currentVia()
   return via ? `${name} (through ${via})` : name
@@ -54,13 +55,13 @@ export async function notifyAboutCard(
     const people = await membersWanting(tx, notice.kind, {
       projectId: about.project.id,
       actorId,
-      among: isOneOf(await peopleOnCard(tx, notice.kind, about)),
+      among: isOneOf(await peopleOnCard(tx, notice, about)),
     })
     await queueFor(tx, people, about.project.id, {
       heading: describeNotice(notice, who, `${about.project.key}-${about.number}`),
       title: about.title,
       place: [about.project.name, about.board.name],
-      quote: notice.kind === "commented" ? notice.body : undefined,
+      quote: quoteOf(notice),
       button: { label: "Open card", path: cardPath(about.board.id, about.id) },
     })
   }
