@@ -16,6 +16,8 @@ export const activity = pgTable(
       .notNull()
       .references(() => project.id, { onDelete: "cascade" }),
     actorId: text().references(() => user.id, { onDelete: "set null" }),
+    /** The app that did it for them, if it wasn't they themselves. */
+    via: text(),
     boardId: uuid(),
     boardName: text(),
     cardId: uuid(),

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import { Readable } from "node:stream"
 import { buffer } from "node:stream/consumers"
-import { afterAll, describe, expect, it } from "vitest"
+import { afterAll, describe, expect, it, vi } from "vitest"
 import { folderStore } from "@/features/attachments/storage/folder-store"
 import { s3Store } from "@/features/attachments/storage/s3-store"
 import { NotFoundError } from "@/lib/errors"
@@ -17,6 +17,9 @@ afterAll(async () => {
   s3.stop()
   await rm(folder, { recursive: true })
 })
+
+// Large files take a while when all the other tests start at the same time.
+vi.setConfig({ testTimeout: 30_000 })
 
 const stores = {
   folder: folderStore(path.join(folder, "made", "when needed")),

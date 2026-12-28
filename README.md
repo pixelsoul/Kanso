@@ -66,6 +66,33 @@ The first account on a server is its server admin, who has **Server settings** a
 sidebar. **Assign new cards to their creator** is on by default. It fills in the person creating a
 card as its assignee, and they can still choose someone else or nobody.
 
+## AI apps
+
+AI apps such as Claude can work with your boards: "Which cards are overdue, and who has them?" or "Add
+these five bugs to the Features board". The app talks to Kanso through the
+[Model Context Protocol](https://modelcontextprotocol.io). Kanso itself contains no AI and sends
+nothing out on its own; what an app reads goes to that app.
+
+Under **AI apps** in your account, choose **Connect app** and follow what it shows. This makes an access
+key, which is shown only once:
+
+- It reaches exactly what you can reach, and no more. Choose whether it can only read or also make
+  changes.
+- It can add, change, move, label and comment on cards, and check off subtasks. It can't delete
+  anything, and can't change boards, columns, members or settings.
+- The activity log, comments and emails show what was done through it, such as "Anna through Claude".
+- **Remove** stops it right away.
+
+The address is `APP_URL` followed by `/api/mcp`, with the key as a bearer token. Apps on your own
+computer, such as Claude Code, can use a server on your home network. AI websites connect from the
+internet, so they only work if your server can be reached from there, and many of them ask for a
+sign-in that Kanso doesn't offer yet. Use https outside your home network, as the key is sent with every
+request.
+
+People can write anything on a card, including text meant to mislead an AI. Kanso tells the app to
+treat it as information, but look over what an app wants to do before you let it, above all on boards
+you share with people you don't know well.
+
 ## Email
 
 Kanso can send emails through any SMTP server, or through [Resend](https://resend.com). A server
@@ -205,6 +232,9 @@ Then `npm run dev` starts a development database and the app together:
 To add something a user can do: schema → service (starting with a `require…` access check) → one line
 in `actions.ts` → call it from a component with `useAction`. If it changes a project, `record` it in
 the same transaction, with a new kind of event in `src/features/activity/events.ts` if needed.
+
+To let AI apps do it too, add it to `src/features/ai-access/mcp/write-tools.ts`, using the same schema and
+service.
 
 To tell people about something new, add a kind to `src/features/notifications/kinds.ts` and call
 `notify…` from `src/features/notifications/notify.ts` in the same transaction. It only puts emails in

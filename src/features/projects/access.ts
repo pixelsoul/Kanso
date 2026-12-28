@@ -54,6 +54,13 @@ export async function requireProject(userId: string, projectId: string) {
   return found(rows, "Project")
 }
 
+/** For queries across projects: the ids of all the projects this person is a member of. */
+export const projectIdsOf = (userId: string) =>
+  db
+    .select({ id: projectMember.projectId })
+    .from(projectMember)
+    .where(eq(projectMember.userId, userId))
+
 export async function requireProjectAdmin(userId: string, projectId: string) {
   const found = await requireProject(userId, projectId)
   if (found.role !== "admin") throw new AppError("Only project admins can do that.")

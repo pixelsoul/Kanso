@@ -1,6 +1,7 @@
 import type { Transaction } from "@/db"
 import { activity } from "@/db/schema"
 import type { ActivityEvent } from "./events"
+import { currentVia } from "./via"
 
 /** Where something happened. The access checks return it as `place`. */
 export type Place = Pick<typeof activity.$inferInsert, "projectId"> &
@@ -19,5 +20,6 @@ export async function record(
   ...events: ActivityEvent[]
 ) {
   if (events.length === 0) return
-  await tx.insert(activity).values(events.map((event) => ({ ...place, actorId, event })))
+  const via = currentVia()
+  await tx.insert(activity).values(events.map((event) => ({ ...place, actorId, via, event })))
 }

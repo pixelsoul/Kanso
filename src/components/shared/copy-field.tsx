@@ -6,18 +6,25 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
-/** A link to copy. */
-export function CopyField({ label, value }: { label: string; value: string }) {
+type CopyFieldProps = {
+  label: string
+  value: string
+  /** What it is, for the message after copying. */
+  kind?: string
+}
+
+/** A link or something like it to copy. */
+export function CopyField({ label, value, kind = "Link" }: CopyFieldProps) {
   const input = useRef<HTMLInputElement>(null)
 
   async function copy() {
     input.current?.select()
     try {
       await navigator.clipboard.writeText(value)
-      toast.success("Link copied.")
+      toast.success(`${kind} copied.`)
     } catch {
       // Browsers only allow copying on https or localhost, and home servers often use plain http.
-      toast.info("The link is selected. Copy it with Ctrl+C or Cmd+C.")
+      toast.info(`${kind} selected. Copy it with Ctrl+C or Cmd+C.`)
     }
   }
 

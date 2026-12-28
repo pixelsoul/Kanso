@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm"
 import type { Transaction } from "@/db"
+import { currentVia } from "@/features/activity/via"
 import { board, boardColumn, card, project, user } from "@/db/schema"
 import { cardPath } from "@/features/cards/card-path"
 import { getActiveSettings } from "@/features/email/queries"
@@ -12,7 +13,8 @@ import { isOneOf, isProjectAdmin, membersWanting, peopleOnCard } from "./recipie
 
 async function nameOf(tx: Transaction, userId: string) {
   const [{ name }] = await tx.select({ name: user.name }).from(user).where(eq(user.id, userId))
-  return name
+  const via = currentVia()
+  return via ? `${name} (through ${via})` : name
 }
 
 async function queueFor(tx: Transaction, people: string[], projectId: string, message: Message) {

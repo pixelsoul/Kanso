@@ -43,9 +43,10 @@ function CommentItem({ comment, isOwn }: { comment: Comment; isOwn: boolean }) {
   const { run, isPending } = useAction(deleteComment)
   return (
     <li className="rounded-lg border p-4">
-      <div className="mb-2 flex items-center gap-2.5 text-xs text-muted-foreground">
+      <div className="mb-2 flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground">
         <UserAvatar user={comment.author} className="size-7" />
         <span className="font-medium text-foreground">{authorOf(comment)}</span>
+        {comment.via && <span className="truncate">through {comment.via}</span>}
         <time dateTime={comment.createdAt.toISOString()}>
           {format(comment.createdAt, "MMM d, yyyy, p")}
         </time>

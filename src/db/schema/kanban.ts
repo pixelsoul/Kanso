@@ -179,6 +179,8 @@ export const comment = pgTable(
     authorId: text().references(() => user.id, { onDelete: "set null" }),
     /** For imported comments: who wrote it where it came from, who may not have an account here. */
     authorName: text(),
+    /** The app that wrote it for them, if it wasn't they themselves. */
+    via: text(),
     body: text().notNull(),
     ...timestamps,
   },

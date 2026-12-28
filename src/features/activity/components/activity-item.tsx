@@ -8,7 +8,7 @@ import { LostCards } from "./lost-cards"
 type ActivityItemProps = { entry: ActivityEntry; projectKey: string }
 
 export function ActivityItem({ entry, projectKey }: ActivityItemProps) {
-  const { actor, event, createdAt } = entry
+  const { actor, via, event, createdAt } = entry
   return (
     <li className="flex gap-4 px-5 py-4">
       <UserAvatar user={actor} className="size-8" />
@@ -16,6 +16,7 @@ export function ActivityItem({ entry, projectKey }: ActivityItemProps) {
         <div className="grid min-w-0 flex-1 gap-1">
           <p className="break-words text-muted-foreground">
             <span className="font-medium text-foreground">{actor?.name ?? "A deleted user"}</span>{" "}
+            {via && <>through {via} </>}
             <EventText event={event} />
           </p>
           <EventPlace entry={entry} projectKey={projectKey} />

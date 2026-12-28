@@ -8,6 +8,13 @@ export class NotFoundError extends AppError {
   }
 }
 
+/** What to tell the person about an error. Unexpected ones are logged, but not shown. */
+export function messageOf(error: unknown, where: string): string {
+  if (error instanceof AppError) return error.message
+  console.error(`[${where}]`, error)
+  return "Something went wrong. Please try again."
+}
+
 const UNIQUE_VIOLATION = "23505"
 
 export function isUniqueViolation(error: unknown): boolean {

@@ -1,6 +1,6 @@
 import { refresh } from "next/cache"
 import { z } from "zod"
-import { AppError } from "./errors"
+import { messageOf } from "./errors"
 import { getSession } from "./session"
 
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string }
@@ -18,9 +18,7 @@ async function runAction<Schema extends z.ZodType, Result>(
   try {
     return { ok: true, data: await service(parsed.data) }
   } catch (error) {
-    if (error instanceof AppError) return failure(error.message)
-    console.error("[action]", error)
-    return failure("Something went wrong. Please try again.")
+    return failure(messageOf(error, "action"))
   }
 }
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import { PageSkeleton } from "@/components/shared/page-skeleton"
 import { SettingsSection } from "@/components/shared/settings-section"
+import { AiAccess } from "@/features/ai-access/components/ai-access"
 import { ChangePasswordForm } from "@/features/auth/components/change-password-form"
 import { EmailAddress } from "@/features/auth/components/email-address"
 import { RenameUserForm } from "@/features/auth/components/rename-user-form"
@@ -35,6 +36,7 @@ async function Account() {
       </SettingsSection>
       <EmailAddress userId={user.id} email={email} />
       <NotificationChoices userId={user.id} email={email} />
+      <AiAccess userId={user.id} />
       <SettingsSection title="Password" description="Changing it signs you out on your other devices.">
         <ChangePasswordForm email={email} />
       </SettingsSection>
