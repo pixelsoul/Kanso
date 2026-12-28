@@ -4,7 +4,9 @@ import { useMemo, useState, type ReactNode } from "react"
 import { CardDialog } from "@/features/cards/components/card-dialog"
 import { EMPTY_FILTER, isFiltering, matchesFilter } from "../card-filter"
 import type { BoardData } from "../queries"
+import { toBoardContext } from "../to-board-context"
 import { useBoardDrag } from "../use-board-drag"
+import { useArchivedLink } from "../use-archived-link"
 import { useOpenCard } from "../use-open-card"
 import { BoardCanvas } from "./board-canvas"
 import { BoardContextProvider } from "./board-context"
@@ -14,15 +16,25 @@ type BoardViewProps = {
   board: BoardData
   defaultAssigneeId: string | null
   maxFileBytes: number
+  /** Whether the address asks for a card that is in the archive now, as older links can. */
+  isCardArchived: boolean
   /** Shown in one row with the filters. */
   title: ReactNode
 }
 
-export function BoardView({ board, defaultAssigneeId, maxFileBytes, title }: BoardViewProps) {
+export function BoardView({
+  board,
+  defaultAssigneeId,
+  maxFileBytes,
+  isCardArchived,
+  title,
+}: BoardViewProps) {
   const { project } = board
   const [filter, setFilter] = useState(EMPTY_FILTER)
   const { columns, dragging, dndHandlers } = useBoardDrag(board.columns)
   const { openCardId, openCard, closeCard } = useOpenCard()
+
+  useArchivedLink(board.id, isCardArchived ? openCardId : null)
 
   const visibleColumns = useMemo(() => {
     if (!isFiltering(filter)) return columns
@@ -33,17 +45,8 @@ export function BoardView({ board, defaultAssigneeId, maxFileBytes, title }: Boa
   }, [columns, filter, project.key])
 
   const context = useMemo(
-    () => ({
-      projectId: project.id,
-      projectKey: project.key,
-      labels: project.labels,
-      members: project.members.map((member) => member.user),
-      columns: board.columns.map(({ id, name, isDone }) => ({ id, name, isDone })),
-      showDescriptions: board.showDescriptions,
-      defaultAssigneeId,
-      maxFileBytes,
-    }),
-    [project, board.columns, board.showDescriptions, defaultAssigneeId, maxFileBytes],
+    () => toBoardContext(board, { defaultAssigneeId, maxFileBytes }),
+    [board, defaultAssigneeId, maxFileBytes],
   )
 
   const openColumn = columns.find((column) => column.cards.some((card) => card.id === openCardId))

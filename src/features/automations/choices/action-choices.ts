@@ -1,11 +1,12 @@
-import { needsActor } from "../needs-actor"
 import type { RuleOptions } from "../rule-options"
 import type { Action, Trigger } from "../schemas"
+import { fits } from "../timed"
 import { toChoices, type ChoiceInfo } from "./to-choices"
 
 const ACTIONS: Record<Action["type"], ChoiceInfo> = {
   move: { name: "Move it to a column", group: "Moving", needs: "columns" },
   reorder: { name: "Move it within its column", group: "Moving" },
+  archive: { name: "Archive it", group: "Moving" },
   assign: { name: "Assign it to someone", group: "Details" },
   assignActor: { name: "Assign it to whoever did this", group: "Details" },
   unassign: { name: "Unassign it", group: "Details" },
@@ -23,7 +24,7 @@ const ACTIONS: Record<Action["type"], ChoiceInfo> = {
 }
 
 export const actionChoices = (options: RuleOptions, trigger: Trigger) =>
-  toChoices(ACTIONS, options, (type) => !(trigger.type === "due" && needsActor(type)))
+  toChoices(ACTIONS, options, (type) => fits(trigger, type))
 
 /** Only for the choices that are possible, so the first of each list it needs exists. */
 export function newAction(type: Action["type"], { columns, labels, members }: RuleOptions): Action {

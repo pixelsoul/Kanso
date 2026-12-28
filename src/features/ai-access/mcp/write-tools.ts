@@ -1,3 +1,4 @@
+import { setCardArchived } from "@/features/cards/archive-service"
 import { createComment } from "@/features/cards/comment-service"
 import * as schemas from "@/features/cards/schemas"
 import { createCard, moveCard, updateCard } from "@/features/cards/service"
@@ -44,6 +45,15 @@ export function addWriteTools(add: AddTool) {
     schema: schemas.moveCardSchema,
     writes: true,
     run: thenShowCard(moveCard),
+  })
+  add({
+    name: "set_card_archived",
+    title: "Archive a card",
+    description:
+      "Takes a card off its board and keeps it in the archive, or puts it back in the column it was in. Nothing on it is lost.",
+    schema: schemas.setCardArchivedSchema,
+    writes: true,
+    run: thenShowCard(setCardArchived),
   })
   add({
     name: "set_card_label",

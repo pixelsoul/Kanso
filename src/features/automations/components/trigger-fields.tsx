@@ -24,6 +24,11 @@ export function TriggerFields({ trigger, options, timeZone, onChange }: TriggerF
         onChange={(type) => onChange(newTrigger(type, options))}
       />
       <Details trigger={trigger} options={options} onChange={onChange} />
+      {trigger.type === "finishedFor" && (
+        <p className="text-sm text-muted-foreground">
+          Also runs for cards that were finished longer ago than that.
+        </p>
+      )}
       {trigger.type === "due" && (
         <p className="text-sm text-muted-foreground">
           Runs as the day begins, in the time zone {timeZone.replaceAll("_", " ")}. A server admin
@@ -82,6 +87,16 @@ function Details({ trigger, options, onChange }: Omit<TriggerFieldsProps, "timeZ
           options={options}
           value={trigger.labelId}
           onChange={(labelId) => onChange({ ...trigger, labelId })}
+        />
+      )
+    case "finishedFor":
+      return (
+        <NumberField
+          label="Days"
+          after="days since it was finished"
+          min={1}
+          value={trigger.days}
+          onChange={(days) => onChange({ ...trigger, days })}
         />
       )
     case "due":

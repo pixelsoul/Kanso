@@ -26,7 +26,13 @@ export function ActivityItem({ entry, projectKey }: ActivityItemProps) {
             <EventText event={event} />
           </p>
           <EventPlace entry={entry} projectKey={projectKey} />
-          {"cards" in event && <LostCards cards={event.cards} projectKey={projectKey} />}
+          {"cards" in event && (
+            <LostCards
+              cards={event.cards}
+              projectKey={projectKey}
+              isArchived={event.type === "column.archived"}
+            />
+          )}
         </div>
         <time
           dateTime={createdAt.toISOString()}

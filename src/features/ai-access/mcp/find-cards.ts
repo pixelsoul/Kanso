@@ -1,8 +1,9 @@
-import { and, asc, eq, exists, gte, inArray, isNotNull, isNull, lte, or, sql } from "drizzle-orm"
+import { and, asc, eq, exists, gte, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm"
 import { z } from "zod"
 import { db } from "@/db"
 import { board, boardColumn, card, cardLabel, label, project, user } from "@/db/schema"
 import { cardPath } from "@/features/cards/card-path"
+import { cardCode, containsText } from "@/features/cards/card-text"
 import { PRIORITIES } from "@/features/cards/priorities"
 import { projectIdsOf } from "@/features/projects/access"
 import { env } from "@/lib/env"
@@ -31,6 +32,10 @@ export const findCardsSchema = z.object({
   dueFrom: z.iso.date().optional().describe("Due on this day or later"),
   dueTo: z.iso.date().optional().describe("Due on this day or earlier"),
   isDone: z.boolean().optional().describe("Whether the work is finished. Both if left out"),
+  isArchived: z
+    .boolean()
+    .default(false)
+    .describe("Set it to true to look in the archive instead of on the boards"),
   skip: z.number().int().min(0).default(0).describe("How many cards to skip, for the next page"),
 })
 
@@ -53,8 +58,6 @@ export async function summarizeCard(userId: string, cardId: string) {
   return withUrl(found)
 }
 
-const code = sql<string>`${project.key} || '-' || ${card.number}`
-
 const labelsOfCard = sql<string[]>`array(${db
   .select({ name: label.name })
   .from(cardLabel)
@@ -66,7 +69,7 @@ const selectCards = (userId: string, where: ReturnType<typeof and>) =>
   db
     .select({
       id: card.id,
-      code,
+      code: cardCode,
       title: card.title,
       project: project.name,
       board: board.name,
@@ -78,6 +81,7 @@ const selectCards = (userId: string, where: ReturnType<typeof and>) =>
       dueDate: card.dueDate,
       labels: labelsOfCard,
       doneAt: card.doneAt,
+      archivedAt: card.archivedAt,
     })
     .from(card)
     .innerJoin(boardColumn, eq(boardColumn.id, card.columnId))
@@ -88,8 +92,9 @@ const selectCards = (userId: string, where: ReturnType<typeof and>) =>
     .orderBy(asc(project.name), asc(board.createdAt), asc(boardColumn.position), asc(card.position))
 
 function matching({ text, projectId, boardId, columnId, labelId, ...rest }: Filter) {
-  const { assigneeId, priority, dueFrom, dueTo, isDone } = rest
+  const { assigneeId, priority, dueFrom, dueTo, isDone, isArchived } = rest
   return and(
+    (isArchived ? isNotNull : isNull)(card.archivedAt),
     text ? containsText(text) : undefined,
     projectId ? eq(card.projectId, projectId) : undefined,
     boardId ? eq(board.id, boardId) : undefined,
@@ -103,13 +108,6 @@ function matching({ text, projectId, boardId, columnId, labelId, ...rest }: Filt
     isDone === undefined ? undefined : (isDone ? isNotNull : isNull)(card.doneAt),
   )
 }
-
-const containsText = (text: string) =>
-  or(
-    sql`strpos(lower(${card.title}), lower(${text})) > 0`,
-    sql`strpos(lower(${card.description}), lower(${text})) > 0`,
-    sql`lower(${code}) = lower(${text})`,
-  )
 
 const hasLabel = (labelId: string) =>
   exists(

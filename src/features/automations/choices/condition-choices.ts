@@ -1,6 +1,6 @@
-import { needsActor } from "../needs-actor"
 import type { RuleOptions } from "../rule-options"
 import type { Condition, Trigger } from "../schemas"
+import { fits } from "../timed"
 import { toChoices, type ChoiceInfo } from "./to-choices"
 
 const CONDITIONS: Record<Condition["type"], ChoiceInfo> = {
@@ -17,7 +17,7 @@ const CONDITIONS: Record<Condition["type"], ChoiceInfo> = {
 }
 
 export const conditionChoices = (options: RuleOptions, trigger: Trigger) =>
-  toChoices(CONDITIONS, options, (type) => !(trigger.type === "due" && needsActor(type)))
+  toChoices(CONDITIONS, options, (type) => fits(trigger, type))
 
 /** Only for the choices that are possible, so the first of each list it needs exists. */
 export function newCondition(

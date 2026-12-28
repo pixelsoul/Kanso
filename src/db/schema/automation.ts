@@ -26,7 +26,10 @@ export const automation = pgTable(
   (table) => [index().on(table.boardId)],
 )
 
-/** For which due dates a rule ran already, so it does so once for each. */
+/**
+ * For which days a rule about time ran already, so it does so once for each: the due date of the
+ * card, or the day it was finished.
+ */
 export const automationRun = pgTable(
   "automation_run",
   {

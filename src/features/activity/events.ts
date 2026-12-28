@@ -1,6 +1,6 @@
 import type { Priority } from "@/features/cards/priorities"
 
-/** A card that went away along with its column or board. */
+/** A card that was deleted or archived along with others. */
 export type LostCard = { number: number; title: string }
 
 type Named = { name: string }
@@ -41,6 +41,7 @@ type EventDetails = {
   "column.recolored": Named
   "column.moved": Named
   "column.done": Named & { isDone: boolean }
+  "column.archived": Named & { cards: LostCard[] }
   "column.deleted": Named & { cards: LostCard[] }
   "card.created": { column: string }
   "card.moved": Change
@@ -51,6 +52,8 @@ type EventDetails = {
   "card.assigned": Change<string | null>
   "card.labeled": Named
   "card.unlabeled": Named
+  "card.archived": object
+  "card.restored": object
   "card.deleted": { column: string }
   "subtask.created": Named
   "subtask.done": Named & { isDone: boolean }
@@ -68,6 +71,7 @@ export const EVENT_KINDS = {
   created: "Added",
   moved: "Moved",
   edited: "Edited",
+  archived: "Archived",
   deleted: "Deleted",
   comments: "Comments",
   members: "Members",
@@ -103,6 +107,7 @@ const KIND_OF: Record<EventType, EventKind> = {
   "column.recolored": "edited",
   "column.moved": "moved",
   "column.done": "edited",
+  "column.archived": "archived",
   "column.deleted": "deleted",
   "card.created": "created",
   "card.moved": "moved",
@@ -113,6 +118,8 @@ const KIND_OF: Record<EventType, EventKind> = {
   "card.assigned": "edited",
   "card.labeled": "edited",
   "card.unlabeled": "edited",
+  "card.archived": "archived",
+  "card.restored": "archived",
   "card.deleted": "deleted",
   "subtask.created": "created",
   "subtask.done": "edited",

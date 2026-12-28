@@ -24,6 +24,8 @@ export const triggerSchema = z.discriminatedUnion("type", [
   /** A card entered the column, which has more than this many cards with it. */
   z.object({ type: z.literal("crowded"), columnId, count: z.number().int().min(1).max(1_000) }),
   z.object({ type: z.literal("finished") }),
+  /** This many days ago, or longer. */
+  z.object({ type: z.literal("finishedFor"), days: someDays }),
   z.object({ type: z.literal("reopened") }),
   z.object({ type: z.literal("labeled"), labelId }),
   z.object({ type: z.literal("unlabeled"), labelId }),
@@ -81,6 +83,7 @@ export const actionSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("finishSubtasks") }),
   z.object({ type: z.literal("comment"), body: requiredText("Comment", 5_000) }),
+  z.object({ type: z.literal("archive") }),
   z.object({ type: z.literal("remind") }),
   z.object({ type: z.literal("email"), userId, message: requiredText("Message", 1_000) }),
 ])

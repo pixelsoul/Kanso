@@ -4,10 +4,11 @@ import { isOverdue } from "./summary"
 
 const isOpen = (card: CardFact) => !card.isDone
 
+/** As the columns are on the board, so without archived cards. */
 export function byColumn(cards: CardFact[], { columns }: BoardOutline) {
   return columns.map((column) => ({
     ...column,
-    count: cards.filter((card) => card.columnId === column.id).length,
+    count: cards.filter((card) => card.columnId === column.id && !card.isArchived).length,
   }))
 }
 

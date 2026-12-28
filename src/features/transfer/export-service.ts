@@ -69,6 +69,7 @@ const loadBoards = (where: SQL) =>
               priority: true,
               dueDate: true,
               doneAt: true,
+              archivedAt: true,
             },
             orderBy: asc(card.position),
             with: {
@@ -106,10 +107,18 @@ function toTransfer({ columns, ...details }: LoadedBoard, content: Content): Tra
   }
 }
 
-function toTransferCard({ assignee, cardLabels, comments, doneAt, ...details }: LoadedCard) {
+function toTransferCard({
+  assignee,
+  cardLabels,
+  comments,
+  doneAt,
+  archivedAt,
+  ...details
+}: LoadedCard) {
   return {
     ...details,
     doneAt: doneAt?.toISOString() ?? null,
+    archivedAt: archivedAt?.toISOString() ?? null,
     assignee: assignee?.name ?? null,
     labels: cardLabels.map(({ label }) => label.name),
     comments: comments.map(({ isAutomatic, author, authorName, body, createdAt }) => ({

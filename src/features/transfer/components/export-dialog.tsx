@@ -14,8 +14,10 @@ type ExportDialogProps = {
 }
 
 const TEMPLATE_DESCRIPTION = {
-  project: "The boards with their columns and labels, without cards. For starting new projects set up the same way.",
-  board: "The columns and the labels in use, without cards. For starting new boards set up the same way.",
+  project:
+    "The boards with their columns and labels, without cards. For starting new projects set up the same way.",
+  board:
+    "The columns and the labels in use, without cards. For starting new boards set up the same way.",
 }
 
 export function ExportDialog({ kind, id, name, open, onOpenChange }: ExportDialogProps) {
@@ -38,8 +40,9 @@ export function ExportDialog({ kind, id, name, open, onOpenChange }: ExportDialo
       <fieldset className="grid gap-3">
         <legend className="sr-only">What to export</legend>
         <RadioCard name="content" value="full" title="Full copy" defaultChecked>
-          The cards with their subtasks and comments, but without attached files. For moving it or
-          keeping a copy. It has people&apos;s names, but not their email addresses.
+          The cards with their subtasks and comments, archived ones included, but without attached
+          files. For moving it or keeping a copy. It has people&apos;s names, but not their email
+          addresses.
         </RadioCard>
         <RadioCard name="content" value="template" title="Template">
           {TEMPLATE_DESCRIPTION[kind]}

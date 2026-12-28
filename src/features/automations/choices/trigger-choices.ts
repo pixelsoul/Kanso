@@ -16,6 +16,7 @@ const TRIGGERS: Record<Trigger["type"], ChoiceInfo> = {
   reassigned: { name: "An assignee changes", group: "Details" },
   subtasksDone: { name: "All subtasks are finished", group: "Details" },
   commented: { name: "Someone comments", group: "Details" },
+  finishedFor: { name: "A card has been finished for a while", group: "Dates" },
   due: { name: "A due date comes up", group: "Dates" },
   rescheduled: { name: "A due date changes", group: "Dates" },
 }
@@ -36,6 +37,8 @@ export function newTrigger(type: Trigger["type"], { columns, labels }: RuleOptio
     case "labeled":
     case "unlabeled":
       return { type, labelId: labels[0].id }
+    case "finishedFor":
+      return { type, days: 14 }
     case "due":
       return { type, daysBefore: 0 }
     default:

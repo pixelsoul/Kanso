@@ -7,7 +7,6 @@ import { requireAutomation, requireBoard } from "@/features/projects/access"
 import { getToday } from "@/features/server-settings/today"
 import { AppError } from "@/lib/errors"
 import { describeRule, isBroken } from "./describe"
-import { lacksActor } from "./needs-actor"
 import { getRuleOptions } from "./queries"
 import type {
   createAutomationSchema,
@@ -16,6 +15,7 @@ import type {
   switchAutomationSchema,
   updateAutomationSchema,
 } from "./schemas"
+import { lacksActor } from "./timed"
 
 const MAX_RULES = 50
 
@@ -26,7 +26,7 @@ async function checkRule(board: { id: string; projectId: string }, rule: Rule) {
     throw new AppError("Something this rule uses is gone. Choose something else.")
   }
   if (lacksActor(rule)) {
-    throw new AppError("A due date comes by itself, so a rule about it can’t use who did it.")
+    throw new AppError("That happens by itself, so the rule can’t use who did it.")
   }
   return describeRule(rule, options)
 }

@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm"
+import { and, asc, eq, isNull } from "drizzle-orm"
 import type { Transaction } from "@/db"
 import { automation, boardColumn, card } from "@/db/schema"
 import { actAutomatically } from "@/features/activity/via"
@@ -31,7 +31,7 @@ export async function runAutomations(
     .from(automation)
     .innerJoin(boardColumn, eq(boardColumn.boardId, automation.boardId))
     .innerJoin(card, eq(card.columnId, boardColumn.id))
-    .where(and(eq(card.id, cardId), automation.isOn))
+    .where(and(eq(card.id, cardId), isNull(card.archivedAt), automation.isOn))
     .orderBy(asc(automation.createdAt))
   const concerned = rules.filter(({ trigger }) =>
     happenings.some((happening) => isSetOffBy(trigger, happening)),
@@ -61,7 +61,8 @@ export async function whoseConditionsAreMet<T extends Rule>(
 /** Only rules about a crowded column ask for this. */
 async function isCrowded(tx: Transaction, trigger: Rule["trigger"]) {
   if (trigger.type !== "crowded") return true
-  return (await tx.$count(card, eq(card.columnId, trigger.columnId))) > trigger.count
+  const isThere = and(eq(card.columnId, trigger.columnId), isNull(card.archivedAt))
+  return (await tx.$count(card, isThere)) > trigger.count
 }
 
 /** All steps of a rule happen, or none. If it fails, what people did themselves still goes through. */

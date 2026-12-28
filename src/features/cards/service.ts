@@ -18,7 +18,7 @@ import {
   requireLabelsInProject,
 } from "@/features/projects/access"
 import { defaultAssignee } from "@/features/server-settings/default-assignee"
-import { NotFoundError } from "@/lib/errors"
+import { AppError, NotFoundError } from "@/lib/errors"
 import { positionAtEnd, positionAtStart } from "@/lib/position"
 import { editCard, isNewToAssignee, lockCard, lockSiblings, placeCard } from "./change-card"
 import type {
@@ -108,6 +108,7 @@ export async function moveCard(
 
   await db.transaction(async (tx) => {
     const before = await lockCard(tx, cardId)
+    if (before.archivedAt) throw new AppError("This card is archived. Restore it first.")
     await placeCard(tx, userId, before, target, { before: beforeCardId })
     await runAutomations(tx, userId, cardId, happeningsOfMove(before.column, target))
   })

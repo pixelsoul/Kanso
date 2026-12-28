@@ -121,6 +121,10 @@ export const card = pgTable(
      * only show this for cards in such a column. Null if unknown.
      */
     doneAt: timestamp({ withTimezone: true }),
+    /** Off the board, but kept with everything on it. It goes back to its column when restored. */
+    archivedAt: timestamp({ withTimezone: true }),
+    /** When it last came back, so rules about old finished cards don't archive it again at once. */
+    restoredAt: timestamp({ withTimezone: true }),
     ...timestamps,
   },
   (table) => [

@@ -115,6 +115,22 @@ export async function placeCard(
   await notifyAboutCard(tx, actor, id, { kind, column: to.name })
 }
 
+/** A restored card is back in the column and place it had. */
+export async function setArchived(
+  tx: Transaction,
+  actor: Actor,
+  { id, archivedAt, place }: LockedCard,
+  isArchived: boolean,
+) {
+  if ((archivedAt !== null) === isArchived) return
+  const now = new Date()
+  await tx
+    .update(card)
+    .set(isArchived ? { archivedAt: now } : { archivedAt: null, restoredAt: now })
+    .where(eq(card.id, id))
+  await record(tx, actor, place, { type: isArchived ? "card.archived" : "card.restored" })
+}
+
 /** Returns whether this changed anything. */
 export async function labelCard(
   tx: Transaction,

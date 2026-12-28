@@ -19,7 +19,7 @@ export function addReadTools(add: AddTool) {
     name: "find_cards",
     title: "Find cards",
     description:
-      "Finds cards across all projects, 50 at a time. Every filter is optional and they add up. For overdue cards, set dueTo to yesterday and isDone to false.",
+      "Finds cards across all projects, 50 at a time. Every filter is optional and they add up. Archived cards are left out unless you ask for them. For overdue cards, set dueTo to yesterday and isDone to false.",
     schema: findCardsSchema,
     writes: false,
     run: findCards,

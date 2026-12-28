@@ -50,6 +50,18 @@ members, including what was deleted. All members can read it under **Activity** 
 page, or for one board or card from its menu. Comments and descriptions are logged as changed, without
 their text. The log is deleted along with the project, and is not part of exports.
 
+## Archive
+
+Archived cards leave the board, the calendar and everyone's work, but keep everything on them. Archive
+one card from the card itself, or a whole column from its menu. **Archive** in a board's menu lists
+them, latest first, to search, open, restore or delete. A restored card is back in its old column.
+
+Nothing is archived by itself until you turn that on. The button on that page adds an automation that
+archives cards 14 days after they were finished, which you can change like any other.
+
+Finished cards still count in the statistics once archived; unfinished ones don't. Deleting a column
+or board also deletes its archived cards.
+
 ## Automations
 
 **Automations** in a board's menu are rules that work on its cards by themselves, such as "When a card
@@ -57,12 +69,13 @@ moves to Review, assign it to Anna". All members can manage them, and turn one o
 
 - **When**: a card is added, moves, enters or leaves a column, or brings a column over a number of cards;
   it is finished or reopened; it gets or loses a label; its priority, assignee or due date changes; all
-  its subtasks are finished; someone comments; or its due date comes up, on the day itself or before.
+  its subtasks are finished; someone comments; its due date comes up, on the day itself or before; or it
+  has been finished for some days.
 - **Only if**, which you can leave out: the column, label, priority, assignee, due date, unfinished
   subtasks, or who did it. All conditions must be met.
-- **Then**, in up to 10 steps: move the card, to the top or bottom; assign or unassign it; set the
-  priority; add or remove a label; set, move or remove the due date; add or finish subtasks; write a
-  comment; or email its assignee a reminder, or anyone in the project a message.
+- **Then**, in up to 10 steps: move the card, to the top or bottom; archive it; assign or unassign it;
+  set the priority; add or remove a label; set, move or remove the due date; add or finish subtasks;
+  write a comment; or email its assignee a reminder, or anyone in the project a message.
 
 What a rule does never sets off another rule, so they can't go round in circles, and which rules run
 is decided before the first of them changes the card. It makes no difference whether a person or an AI app
@@ -70,8 +83,10 @@ set off the rule. The activity log shows what was done by **An automation**.
 If a column, label or member a rule uses is gone, it skips that step and the page says so.
 
 Rules about due dates run as the day begins in the **Time zone** under **Server settings**. Set it, as
-servers often run in UTC. Each rule runs once for every due date of a card, leaves finished cards alone, and
-catches up on up to 7 days if the server was off. Automations are not part of exports and templates.
+servers often run in UTC. Each rule runs once for every due date of a card, leaves finished cards alone,
+and catches up on up to 7 days if the server was off. Rules about cards finished some days ago run at
+the same time, also for cards finished before the rule was there. Archived cards set off no rules.
+Automations are not part of exports and templates.
 
 ## Statistics
 
@@ -102,7 +117,7 @@ key, which is shown only once:
 
 - It reaches exactly what you can reach, and no more. Choose whether it can only read or also make
   changes.
-- It can add, change, move, label and comment on cards, and check off subtasks. It can't delete
+- It can add, change, move, archive, label and comment on cards, and check off subtasks. It can't delete
   anything, and can't change boards, columns, members or settings.
 - The activity log, comments and emails show what was done through it, such as "Anna through Claude".
 - **Remove** stops it right away.
@@ -212,8 +227,8 @@ the server. Rename, share or delete them in the **New board** window.
 
 Export a project from its **Settings**, or a board from its **…** menu:
 
-- **Full copy**: everything on the boards except attached files, as a ZIP archive with the data in
-  `data.json`.
+- **Full copy**: everything on the boards and in their archives except attached files, as a ZIP archive
+  with the data in `data.json`.
 - **Template**: only columns and labels, as a JSON file.
 
 Import a project from the home page and a board from the project it should go in. Importing always

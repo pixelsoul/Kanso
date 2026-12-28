@@ -44,8 +44,16 @@ async function insertAll<T extends PgTable>(tx: Transaction, table: T, rows: T["
 }
 
 function toRows(boards: TransferBoard[], { projectId, importer, labelIds }: Target): Rows {
-  const rows: Rows = { boards: [], columns: [], cards: [], cardLabels: [], subtasks: [], comments: [] }
-  const isImporter = (name: string | null) => name?.trim().toLowerCase() === importer.name.trim().toLowerCase()
+  const rows: Rows = {
+    boards: [],
+    columns: [],
+    cards: [],
+    cardLabels: [],
+    subtasks: [],
+    comments: [],
+  }
+  const isImporter = (name: string | null) =>
+    name?.trim().toLowerCase() === importer.name.trim().toLowerCase()
   const now = Date.now()
   /** Boards and subtasks are shown oldest first, so each is made a moment after the last. */
   const inOrder = (index: number) => new Date(now + index)
@@ -57,36 +65,44 @@ function toRows(boards: TransferBoard[], { projectId, importer, labelIds }: Targ
 
     columns.forEach(({ cards, ...details }, columnIndex) => {
       const columnId = randomUUID()
-      rows.columns.push({ ...details, id: columnId, boardId, position: columnPositions[columnIndex] })
+      rows.columns.push({
+        ...details,
+        id: columnId,
+        boardId,
+        position: columnPositions[columnIndex],
+      })
       const cardPositions = initialPositions(cards.length)
 
-      cards.forEach(({ assignee, labels, subtasks, comments, doneAt, ...details }, cardIndex) => {
-        const cardId = randomUUID()
-        rows.cards.push({
-          ...details,
-          id: cardId,
-          projectId,
-          columnId,
-          position: cardPositions[cardIndex],
-          createdById: importer.id,
-          assigneeId: isImporter(assignee) ? importer.id : null,
-          doneAt: doneAt ? new Date(doneAt) : null,
-        })
-        for (const labelId of new Set(labels.map((name) => labelIds.get(name.toLowerCase())))) {
-          if (labelId) rows.cardLabels.push({ cardId, labelId })
-        }
-        subtasks.forEach((fields, index) =>
-          rows.subtasks.push({ ...fields, cardId, createdAt: inOrder(index) }),
-        )
-        for (const { author, body, createdAt } of comments) {
-          rows.comments.push({
-            cardId,
-            body,
-            createdAt: new Date(createdAt),
-            ...(isImporter(author) ? { authorId: importer.id } : { authorName: author }),
+      cards.forEach(
+        ({ assignee, labels, subtasks, comments, doneAt, archivedAt, ...details }, cardIndex) => {
+          const cardId = randomUUID()
+          rows.cards.push({
+            ...details,
+            id: cardId,
+            projectId,
+            columnId,
+            position: cardPositions[cardIndex],
+            createdById: importer.id,
+            assigneeId: isImporter(assignee) ? importer.id : null,
+            doneAt: doneAt ? new Date(doneAt) : null,
+            archivedAt: archivedAt ? new Date(archivedAt) : null,
           })
-        }
-      })
+          for (const labelId of new Set(labels.map((name) => labelIds.get(name.toLowerCase())))) {
+            if (labelId) rows.cardLabels.push({ cardId, labelId })
+          }
+          subtasks.forEach((fields, index) =>
+            rows.subtasks.push({ ...fields, cardId, createdAt: inOrder(index) }),
+          )
+          for (const { author, body, createdAt } of comments) {
+            rows.comments.push({
+              cardId,
+              body,
+              createdAt: new Date(createdAt),
+              ...(isImporter(author) ? { authorId: importer.id } : { authorName: author }),
+            })
+          }
+        },
+      )
     })
   })
   return rows

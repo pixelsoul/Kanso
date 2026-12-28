@@ -11,6 +11,8 @@ export function describeAction(action: Action, options: RuleOptions) {
     }
     case "reorder":
       return `move it to the ${action.place} of its column`
+    case "archive":
+      return "archive it"
     case "assign":
       return `assign it to ${memberName(options, action.userId)}`
     case "assignActor":

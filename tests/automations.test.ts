@@ -5,7 +5,7 @@ import { automation, emailOutbox, emailSettings, subtask } from "@/db/schema"
 import { listActivity } from "@/features/activity/queries"
 import { describeRule, isBroken } from "@/features/automations/describe"
 import { getRuleOptions, listAutomations } from "@/features/automations/queries"
-import { runDueAutomations } from "@/features/automations/run-due"
+import { runTimedAutomations } from "@/features/automations/run-timed"
 import {
   createAutomation,
   deleteAutomation,
@@ -97,20 +97,20 @@ it("runs once for each due date, on the day itself", async () => {
   const priorities = () =>
     Promise.all([cardId, old, finished].map(async (id) => (await read(id))?.priority))
 
-  await runDueAutomations()
+  await runTimedAutomations()
   expect(await priorities()).toEqual(["none", "none", "none"])
   vi.setSystemTime(new Date("2026-06-11T00:01:00Z"))
-  await runDueAutomations()
+  await runTimedAutomations()
   expect(await priorities()).toEqual(["urgent", "none", "none"])
 
   // Changing it back stays that way, until it gets another date.
   await updateCard(ANNA, { cardId, priority: "low" })
-  await runDueAutomations()
+  await runTimedAutomations()
   expect(await priorities()).toEqual(["low", "none", "none"])
   await updateCard(ANNA, { cardId, dueDate: "2026-06-20" })
   // The server was off on the 19th.
   vi.setSystemTime(new Date("2026-06-21T09:00:00Z"))
-  await runDueAutomations()
+  await runTimedAutomations()
   expect(await priorities()).toEqual(["urgent", "none", "none"])
 })
 
@@ -120,10 +120,10 @@ it("begins the day in the server's time zone", async () => {
   await when({ type: "due", daysBefore: 0 }, { type: "priority", priority: "urgent" })
   const cardId = await add({ dueDate: "2026-06-11" })
   vi.setSystemTime(new Date("2026-06-11T06:59:00Z"))
-  await runDueAutomations()
+  await runTimedAutomations()
   expect(await read(cardId)).toMatchObject({ priority: "none" })
   vi.setSystemTime(new Date("2026-06-11T07:01:00Z"))
-  await runDueAutomations()
+  await runTimedAutomations()
   expect(await read(cardId)).toMatchObject({ priority: "urgent" })
   expect(updateServerSettingsSchema.safeParse({ timeZone: "Mars/Base" }).success).toBe(false)
 })
@@ -135,9 +135,9 @@ it("leaves out due dates from while it was off", async () => {
   await switchAutomation(ANNA, { automationId, isOn: false })
   const cardId = await add({ dueDate: "2026-06-11" })
   vi.setSystemTime(new Date("2026-06-12T09:00:00Z"))
-  await runDueAutomations()
+  await runTimedAutomations()
   await switchAutomation(ANNA, { automationId, isOn: true })
-  await runDueAutomations()
+  await runTimedAutomations()
   expect(await read(cardId)).toMatchObject({ priority: "none" })
 })
 
@@ -152,7 +152,7 @@ it("emails reminders and says that a rule assigned a card", async () => {
   await when({ type: "moved", columnId: doing.id }, { type: "assign", userId: BEN })
   const cardId = await add({ dueDate: "2026-06-10" })
   await move(cardId, doing.id)
-  await runDueAutomations()
+  await runTimedAutomations()
   const emails = await db.select().from(emailOutbox).orderBy(asc(emailOutbox.id))
   expect(emails.map(({ userId, message }) => `${userId}: ${message.heading}`).sort()).toEqual([
     "Ben: An automation assigned SHOP-1 to you",
@@ -214,7 +214,7 @@ it("lets only members manage rules that fit the board", async () => {
   ).rejects.toThrow("is gone")
   await expect(when(rule.trigger, { type: "assign", userId: EVE })).rejects.toThrow("is gone")
   await expect(when({ type: "due", daysBefore: 0 }, { type: "assignActor" })).rejects.toThrow(
-    "comes by itself",
+    "happens by itself",
   )
 
   await when(rule.trigger, ...rule.actions)

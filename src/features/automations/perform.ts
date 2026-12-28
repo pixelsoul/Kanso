@@ -9,6 +9,7 @@ import {
   labelCard,
   lockCard,
   placeCard,
+  setArchived,
   type LockedCard,
 } from "@/features/cards/change-card"
 import { notifyAboutCard } from "@/features/notifications/notify"
@@ -36,6 +37,8 @@ export async function perform(
     }
     case "reorder":
       return placeCard(tx, actor, card, card.column, whereIn(action.place))
+    case "archive":
+      return setArchived(tx, actor, card, true)
     case "assign":
       return assign(tx, actor, card, action.userId)
     case "assignActor":

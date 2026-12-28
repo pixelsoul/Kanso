@@ -4,7 +4,7 @@ import { db } from "@/db"
 import { card, comment, emailOutbox, emailSettings, subtask } from "@/db/schema"
 import { describeRule } from "@/features/automations/describe"
 import { getRuleOptions, listAutomations } from "@/features/automations/queries"
-import { runDueAutomations } from "@/features/automations/run-due"
+import { runTimedAutomations } from "@/features/automations/run-timed"
 import type { Condition, Trigger } from "@/features/automations/schemas"
 import { createComment, deleteComment } from "@/features/cards/comment-service"
 import { updateCard } from "@/features/cards/service"
@@ -271,10 +271,10 @@ it("moves a due date once a day at most, in either direction", async () => {
   const dates = () => Promise.all([later, earlier].map(async (id) => (await read(id))?.dueDate))
 
   vi.setSystemTime(new Date("2026-06-12T09:00:00Z"))
-  for (let round = 0; round < 3; round++) await runDueAutomations()
+  for (let round = 0; round < 3; round++) await runTimedAutomations()
   expect(await dates()).toEqual(["2026-06-13", "2026-06-11"])
   vi.setSystemTime(new Date("2026-06-13T09:00:00Z"))
-  for (let round = 0; round < 3; round++) await runDueAutomations()
+  for (let round = 0; round < 3; round++) await runTimedAutomations()
   expect(await dates()).toEqual(["2026-06-14", "2026-06-11"])
 })
 
@@ -301,5 +301,5 @@ it("says what a rule does in a sentence", async () => {
     whenIf({ type: "due", daysBefore: 0 }, [{ type: "actor", is: true, userId: BEN }], {
       type: "clearDue",
     }),
-  ).rejects.toThrow("comes by itself")
+  ).rejects.toThrow("happens by itself")
 })

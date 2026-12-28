@@ -18,6 +18,8 @@ export function describeTrigger(trigger: Trigger, options: RuleOptions) {
       return `a card brings ${columnName(options, trigger.columnId)} to more than ${plural(trigger.count, "card")}`
     case "finished":
       return "a card is finished"
+    case "finishedFor":
+      return `a card has been finished for ${plural(trigger.days, "day")}`
     case "reopened":
       return "a finished card is reopened"
     case "labeled":

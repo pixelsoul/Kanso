@@ -1,9 +1,9 @@
-import { and, asc, eq, type SQL } from "drizzle-orm"
+import { and, asc, eq, isNull, type SQL } from "drizzle-orm"
 import { cache } from "react"
 import { db } from "@/db"
 import { board, boardColumn, card, project, projectMember } from "@/db/schema"
 
-/** Cards from every project the user belongs to, by due date. Within a day, done ones come last. */
+/** Cards from every project the user belongs to, but no archived ones, by due date. Within a day, done ones come last. */
 export async function listCards(userId: string, ...conditions: SQL[]) {
   return db
     .select({
@@ -28,7 +28,7 @@ export async function listCards(userId: string, ...conditions: SQL[]) {
       projectMember,
       and(eq(projectMember.projectId, project.id), eq(projectMember.userId, userId)),
     )
-    .where(and(...conditions))
+    .where(and(isNull(card.archivedAt), ...conditions))
     .orderBy(asc(card.dueDate), asc(boardColumn.isDone), asc(project.key), asc(card.number))
 }
 

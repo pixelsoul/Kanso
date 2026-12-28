@@ -12,6 +12,7 @@ import type { CardData } from "@/features/boards/queries"
 import { CardLabels } from "@/features/labels/components/card-labels"
 import { useAction } from "@/hooks/use-action"
 import { deleteCard, updateCard } from "../actions"
+import { ArchiveCardButton } from "./archive-card-button"
 import { AssigneeSelect } from "./assignee-select"
 import { CardSection } from "./card-section"
 import { ColumnSelect } from "./column-select"
@@ -36,7 +37,11 @@ export function CardSidebar({ card, column, onClose }: CardSidebarProps) {
         <CardLabels cardId={card.id} labelIds={card.cardLabels.map(({ labelId }) => labelId)} />
       </CardSection>
       <CardSection title="Column">
-        <ColumnSelect cardId={card.id} columnId={column.id} />
+        {card.archivedAt ? (
+          <p>{column.name}</p>
+        ) : (
+          <ColumnSelect cardId={card.id} columnId={column.id} />
+        )}
         {column.isDone && (
           <DoneBadge doneAt={card.doneAt} className="text-sm text-muted-foreground" />
         )}
@@ -61,6 +66,7 @@ export function CardSidebar({ card, column, onClose }: CardSidebarProps) {
             <History /> View activity
           </Link>
         </Button>
+        <ArchiveCardButton card={card} onDone={onClose} />
         <DeleteCardButton card={card} onDeleted={onClose} />
       </div>
     </aside>

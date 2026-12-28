@@ -20,6 +20,7 @@ const card = (fields: Partial<CardFact> = {}): CardFact => ({
   isDone: false,
   createdAt: parseISO("2027-01-01T12:00"),
   doneAt: null,
+  isArchived: false,
   ...fields,
 })
 

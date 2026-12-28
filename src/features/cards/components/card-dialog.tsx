@@ -43,6 +43,11 @@ export function CardDialog({ card, column, onClose }: CardDialogProps) {
                 Created by {card.createdBy?.name ?? "a deleted user"}
               </span>
               <LocalTime date={card.createdAt} />
+              {card.archivedAt && (
+                <span className="font-medium text-foreground">
+                  Archived <LocalTime date={card.archivedAt} />
+                </span>
+              )}
             </p>
           </div>
           <CardTitleField key={card.title} cardId={card.id} title={card.title} />

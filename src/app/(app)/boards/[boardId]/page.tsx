@@ -6,12 +6,14 @@ import { PageSkeleton } from "@/components/shared/page-skeleton"
 import { maxFileBytes } from "@/features/attachments/limits"
 import { BoardMenu } from "@/features/boards/components/board-menu"
 import { BoardView } from "@/features/boards/components/board-view"
-import { getBoard } from "@/features/boards/queries"
+import { getArchivedCard, getBoard } from "@/features/boards/queries"
+import { CARD_PARAM } from "@/features/cards/card-path"
 import { requireBoard } from "@/features/projects/access"
 import { defaultAssignee } from "@/features/server-settings/default-assignee"
 import { listOwnTemplateNames } from "@/features/templates/queries"
 import { orNotFound } from "@/lib/page"
 import { requireUser } from "@/lib/session"
+import { isUuid } from "@/lib/validation"
 
 type Props = PageProps<"/boards/[boardId]">
 
@@ -27,20 +29,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: (await loadBoard(boardId)).name }
 }
 
-export default function BoardPage({ params }: Props) {
+export default function BoardPage(props: Props) {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <BoardContent params={params} />
+      <BoardContent {...props} />
     </Suspense>
   )
 }
 
-async function BoardContent({ params }: Pick<Props, "params">) {
+async function BoardContent({ params, searchParams }: Props) {
   const { boardId } = await params
   const [board, user] = await Promise.all([loadBoard(boardId), requireUser()])
-  const [defaultAssigneeId, templates] = await Promise.all([
+  const { [CARD_PARAM]: cardId } = await searchParams
+  const [defaultAssigneeId, templates, isCardArchived] = await Promise.all([
     defaultAssignee(user.id),
     listOwnTemplateNames(user.id),
+    isArchived(boardId, cardId),
   ])
 
   return (
@@ -48,6 +52,7 @@ async function BoardContent({ params }: Pick<Props, "params">) {
       board={board}
       defaultAssigneeId={defaultAssigneeId}
       maxFileBytes={maxFileBytes()}
+      isCardArchived={isCardArchived}
       title={
         <div className="flex min-w-0 items-center gap-2">
           <BreadcrumbTitle
@@ -59,4 +64,9 @@ async function BoardContent({ params }: Pick<Props, "params">) {
       }
     />
   )
+}
+
+async function isArchived(boardId: string, cardId: string | string[] | undefined) {
+  if (typeof cardId !== "string" || !isUuid(cardId)) return false
+  return Boolean(await getArchivedCard(boardId, cardId))
 }

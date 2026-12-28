@@ -6,7 +6,7 @@ import type { BoardColumnData, LabelData } from "../queries"
 
 export type ColumnSummary = Pick<BoardColumnData, "id" | "name" | "isDone">
 
-type BoardContextValue = {
+export type BoardContextValue = {
   projectId: string
   projectKey: string
   labels: LabelData[]

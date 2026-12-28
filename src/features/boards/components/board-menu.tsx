@@ -1,12 +1,21 @@
 "use client"
 
 import { useState } from "react"
-import { AlignLeft, ChartColumn, Download, History, LayoutTemplate, Zap } from "lucide-react"
+import {
+  AlignLeft,
+  Archive,
+  ChartColumn,
+  Download,
+  History,
+  LayoutTemplate,
+  Zap,
+} from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ManageMenu } from "@/components/shared/manage-menu"
 import { DropdownMenuCheckboxItem, DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { activityPath } from "@/features/activity/filter"
+import { archivePath } from "@/features/archive/archive-path"
 import { automationsPath } from "@/features/automations/automations-path"
 import { statisticsPath } from "@/features/statistics/statistics-path"
 import { SaveTemplateDialog } from "@/features/templates/components/save-template-dialog"
@@ -35,11 +44,14 @@ export function BoardMenu({ board, templates }: BoardMenuProps) {
       <ManageMenu
         kind="board"
         name={board.name}
-        deleteWarning="This permanently deletes its columns and cards. The project's labels stay."
+        deleteWarning="This permanently deletes its columns and cards, also archived ones. The project's labels stay."
         isRenaming={update.isPending}
         onRename={(name, close) => update.run({ boardId, name }, { onSuccess: close })}
         onDelete={() =>
-          remove.run({ boardId }, { onSuccess: () => router.replace(`/projects/${board.project.id}`) })
+          remove.run(
+            { boardId },
+            { onSuccess: () => router.replace(`/projects/${board.project.id}`) },
+          )
         }
       >
         <DropdownMenuCheckboxItem
@@ -51,6 +63,11 @@ export function BoardMenu({ board, templates }: BoardMenuProps) {
         <DropdownMenuItem asChild>
           <Link href={automationsPath(boardId)}>
             <Zap /> Automations
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href={archivePath(boardId)}>
+            <Archive /> Archive
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

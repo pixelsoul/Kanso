@@ -17,6 +17,8 @@ type ConfirmDialogProps = {
   title: string
   description: string
   confirmLabel?: string
+  /** For what can be undone. */
+  isHarmless?: boolean
   onConfirm: () => void
 }
 
@@ -26,6 +28,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = "Delete",
+  isHarmless = false,
   onConfirm,
 }: ConfirmDialogProps) {
   return (
@@ -37,7 +40,7 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
+          <AlertDialogAction variant={isHarmless ? "default" : "destructive"} onClick={onConfirm}>
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

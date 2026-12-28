@@ -1,9 +1,10 @@
-import { asc, eq } from "drizzle-orm"
+import { and, asc, eq, isNotNull, isNull, or, sql } from "drizzle-orm"
 import { db } from "@/db"
 import { board, boardColumn, card } from "@/db/schema"
 
 /**
- * What the statistics are made of. The browser does the counting, as only it knows which day it is
+ * What the statistics are made of. Finished cards keep counting once they are archived, while others
+ * count as given up. The browser does the counting, as only it knows which day it is
  * for the reader. Call `requireProject` first: this does not check access.
  */
 export async function listCardFacts(projectId: string) {
@@ -19,10 +20,13 @@ export async function listCardFacts(projectId: string) {
       isDone: boardColumn.isDone,
       createdAt: card.createdAt,
       doneAt: card.doneAt,
+      isArchived: sql<boolean>`${isNotNull(card.archivedAt)}`,
     })
     .from(card)
     .innerJoin(boardColumn, eq(boardColumn.id, card.columnId))
-    .where(eq(card.projectId, projectId))
+    .where(
+      and(eq(card.projectId, projectId), or(isNull(card.archivedAt), eq(boardColumn.isDone, true))),
+    )
 }
 
 /** The project's boards with their columns, in order. The same access rule applies. */

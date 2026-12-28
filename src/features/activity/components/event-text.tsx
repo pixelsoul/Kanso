@@ -83,6 +83,8 @@ function describe(event: ActivityEvent): ReactNode {
       return event.isDone
         ? say`marked the column ${event.name} as done`
         : say`marked the column ${event.name} as not done`
+    case "column.archived":
+      return say`archived all cards in ${event.name}`
     case "column.deleted":
       return say`deleted the column ${event.name}`
     case "card.created":
@@ -109,6 +111,10 @@ function describe(event: ActivityEvent): ReactNode {
       return say`added the label ${event.name}`
     case "card.unlabeled":
       return say`removed the label ${event.name}`
+    case "card.archived":
+      return "archived the card"
+    case "card.restored":
+      return "restored the card from the archive"
     case "card.deleted":
       return say`deleted the card from ${event.column}`
     case "subtask.created":

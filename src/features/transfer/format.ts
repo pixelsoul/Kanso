@@ -31,6 +31,7 @@ const cardSchema = z.object({
   dueDate: z.iso.date().nullable(),
   /** Missing from files made before this was kept. */
   doneAt: z.iso.datetime().nullable().default(null),
+  archivedAt: z.iso.datetime().nullable().default(null),
   assignee: personName.nullable(),
   labels: z.array(z.string()).max(1_000),
   subtasks: z.array(z.object({ title, isDone: z.boolean() })).max(1_000),
