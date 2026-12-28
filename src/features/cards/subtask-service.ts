@@ -5,6 +5,7 @@ import { subtask } from "@/db/schema"
 import { record } from "@/features/activity/record"
 import { requireCard } from "@/features/projects/access"
 import { NotFoundError } from "@/lib/errors"
+import { addSubtask } from "./change-card"
 import type { createSubtaskSchema, deleteSubtaskSchema, updateSubtaskSchema } from "./schemas"
 
 async function requireSubtask(userId: string, subtaskId: string) {
@@ -15,11 +16,8 @@ async function requireSubtask(userId: string, subtaskId: string) {
 }
 
 export async function createSubtask(userId: string, input: z.output<typeof createSubtaskSchema>) {
-  const { place } = await requireCard(userId, input.cardId)
-  await db.transaction(async (tx) => {
-    await tx.insert(subtask).values(input)
-    await record(tx, userId, place, { type: "subtask.created", name: input.title })
-  })
+  const card = await requireCard(userId, input.cardId)
+  await db.transaction((tx) => addSubtask(tx, userId, card, input.title))
 }
 
 export async function updateSubtask(

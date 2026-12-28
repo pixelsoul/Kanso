@@ -61,6 +61,16 @@ function describe(event: ActivityEvent): ReactNode {
       return event.isShown ? "turned descriptions on cards on" : "turned descriptions on cards off"
     case "board.deleted":
       return "deleted the board"
+    case "automation.created":
+      return say`added the automation ${event.rule}`
+    case "automation.changed":
+      return say`changed an automation to ${event.rule}`
+    case "automation.switched":
+      return event.isOn
+        ? say`turned on the automation ${event.rule}`
+        : say`turned off the automation ${event.rule}`
+    case "automation.deleted":
+      return say`deleted the automation ${event.rule}`
     case "column.created":
       return say`added the column ${event.name}`
     case "column.renamed":

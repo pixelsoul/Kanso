@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm"
 import type { Transaction } from "@/db"
-import { currentVia } from "@/features/activity/via"
+import { currentVia, isAutomatic } from "@/features/activity/via"
 import { board, boardColumn, card, project, user } from "@/db/schema"
 import { cardPath } from "@/features/cards/card-path"
 import { getActiveSettings } from "@/features/email/queries"
@@ -11,7 +11,8 @@ import { isOneOf, isProjectAdmin, membersWanting, peopleOnCard } from "./recipie
 
 // Call these after the change, in its transaction.
 
-async function nameOf(tx: Transaction, userId: string) {
+async function nameOf(tx: Transaction, userId: string | null) {
+  if (!userId || isAutomatic()) return "An automation"
   const [{ name }] = await tx.select({ name: user.name }).from(user).where(eq(user.id, userId))
   const via = currentVia()
   return via ? `${name} (through ${via})` : name
@@ -27,7 +28,7 @@ async function queueFor(tx: Transaction, people: string[], projectId: string, me
 /** Tells the people who have something to do with a card. */
 export async function notifyAboutCard(
   tx: Transaction,
-  actorId: string,
+  actorId: string | null,
   cardId: string,
   ...notices: CardNotice[]
 ) {

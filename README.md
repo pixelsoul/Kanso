@@ -50,6 +50,24 @@ members, including what was deleted. All members can read it under **Activity** 
 page, or for one board or card from its menu. Comments and descriptions are logged as changed, without
 their text. The log is deleted along with the project, and is not part of exports.
 
+## Automations
+
+**Automations** in a board's menu are rules that work on its cards by themselves, such as "When a card
+moves to Review, assign it to Anna". All members can manage them, and turn one off without deleting it.
+
+- **When**: a card is added, moves to a column, gets a label, is finished, or its due date comes up, on
+  the day itself or some days before.
+- **Then**, in up to 10 steps: move the card, assign or unassign it, set the priority or due date, add or
+  remove a label, add subtasks, or email its assignee a reminder.
+
+What a rule does never sets off another rule, so they can't go round in circles. It makes no difference
+whether a person or an AI app set off the rule. The activity log shows what was done by **An automation**.
+If a column, label or member a rule uses is gone, it skips that step and the page says so.
+
+Rules about due dates run as the day begins in the **Time zone** under **Server settings**. Set it, as
+servers often run in UTC. Each rule runs once for every due date of a card, leaves finished cards alone, and
+catches up on up to 7 days if the server was off. Automations are not part of exports and templates.
+
 ## Statistics
 
 **Statistics** on a project's page, or in a board's menu, shows how the work is going: how many cards
@@ -64,7 +82,8 @@ moved back out of a done column counts as open the whole time.
 
 The first account on a server is its server admin, who has **Server settings** at the bottom of the
 sidebar. **Assign new cards to their creator** is on by default. It fills in the person creating a
-card as its assignee, and they can still choose someone else or nobody.
+card as its assignee, and they can still choose someone else or nobody. **Time zone** decides when a day
+begins for automations.
 
 ## AI apps
 
@@ -232,6 +251,10 @@ Then `npm run dev` starts a development database and the app together:
 To add something a user can do: schema → service (starting with a `require…` access check) → one line
 in `actions.ts` → call it from a component with `useAction`. If it changes a project, `record` it in
 the same transaction, with a new kind of event in `src/features/activity/events.ts` if needed.
+
+Changes to a card itself live in `src/features/cards/change-card.ts`, which people and automations share.
+To let automations do something new, add it to `schemas.ts` in `src/features/automations`; TypeScript then
+shows every place that has to know about it.
 
 To let AI apps do it too, add it to `src/features/ai-access/mcp/write-tools.ts`, using the same schema and
 service.

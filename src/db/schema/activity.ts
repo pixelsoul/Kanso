@@ -1,4 +1,4 @@
-import { bigint, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core"
+import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core"
 import type { ActivityEvent } from "@/features/activity/events"
 import { user } from "./auth"
 import { project } from "./kanban"
@@ -18,6 +18,8 @@ export const activity = pgTable(
     actorId: text().references(() => user.id, { onDelete: "set null" }),
     /** The app that did it for them, if it wasn't they themselves. */
     via: text(),
+    /** Whether a rule of the board did it. */
+    isAutomatic: boolean().notNull().default(false),
     boardId: uuid(),
     boardName: text(),
     cardId: uuid(),

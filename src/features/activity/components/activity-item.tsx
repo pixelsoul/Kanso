@@ -1,6 +1,8 @@
 import { format } from "date-fns"
+import { Zap } from "lucide-react"
 import { UserAvatar } from "@/features/avatars/components/user-avatar"
 import type { ActivityEntry } from "../queries"
+import { whoDid } from "../who-did"
 import { EventPlace } from "./event-place"
 import { EventText } from "./event-text"
 import { LostCards } from "./lost-cards"
@@ -8,14 +10,20 @@ import { LostCards } from "./lost-cards"
 type ActivityItemProps = { entry: ActivityEntry; projectKey: string }
 
 export function ActivityItem({ entry, projectKey }: ActivityItemProps) {
-  const { actor, via, event, createdAt } = entry
+  const { actor, via, isAutomatic, event, createdAt } = entry
   return (
     <li className="flex gap-4 px-5 py-4">
-      <UserAvatar user={actor} className="size-8" />
+      {isAutomatic ? (
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground">
+          <Zap aria-hidden className="size-4" />
+        </span>
+      ) : (
+        <UserAvatar user={actor} className="size-8" />
+      )}
       <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:gap-4">
         <div className="grid min-w-0 flex-1 gap-1">
           <p className="break-words text-muted-foreground">
-            <span className="font-medium text-foreground">{actor?.name ?? "A deleted user"}</span>{" "}
+            <span className="font-medium text-foreground">{whoDid(entry)}</span>{" "}
             {via && <>through {via} </>}
             <EventText event={event} />
           </p>

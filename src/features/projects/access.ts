@@ -2,6 +2,7 @@ import { and, eq, gt, inArray, or, sql, type Column } from "drizzle-orm"
 import { db } from "@/db"
 import {
   attachment,
+  automation,
   board,
   boardColumn,
   boardTemplate,
@@ -90,6 +91,23 @@ export async function requireBoard(userId: string, boardId: string) {
     .innerJoin(projectMember, isMember(userId, board.projectId))
     .where(eq(board.id, boardId))
   return found(rows, "Board")
+}
+
+export async function requireAutomation(userId: string, automationId: string) {
+  const rows = await db
+    .select({
+      id: automation.id,
+      trigger: automation.trigger,
+      actions: automation.actions,
+      isOn: automation.isOn,
+      board: { id: board.id, projectId: board.projectId },
+      place: { projectId: board.projectId, boardId: board.id, boardName: board.name },
+    })
+    .from(automation)
+    .innerJoin(board, eq(board.id, automation.boardId))
+    .innerJoin(projectMember, isMember(userId, board.projectId))
+    .where(eq(automation.id, automationId))
+  return found(rows, "Automation")
 }
 
 export async function requireColumn(userId: string, columnId: string) {

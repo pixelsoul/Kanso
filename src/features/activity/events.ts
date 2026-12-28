@@ -4,6 +4,8 @@ import type { Priority } from "@/features/cards/priorities"
 export type LostCard = { number: number; title: string }
 
 type Named = { name: string }
+/** An automation, as the sentence that describes it. */
+type Ruled = { rule: string }
 type Change<T = string> = { from: T; to: T }
 
 /**
@@ -30,6 +32,10 @@ type EventDetails = {
   "board.renamed": Change
   "board.descriptions": { isShown: boolean }
   "board.deleted": { cards: LostCard[] }
+  "automation.created": Ruled
+  "automation.changed": Ruled
+  "automation.switched": Ruled & { isOn: boolean }
+  "automation.deleted": Ruled
   "column.created": Named
   "column.renamed": Change
   "column.recolored": Named
@@ -88,6 +94,10 @@ const KIND_OF: Record<EventType, EventKind> = {
   "board.renamed": "edited",
   "board.descriptions": "edited",
   "board.deleted": "deleted",
+  "automation.created": "created",
+  "automation.changed": "edited",
+  "automation.switched": "edited",
+  "automation.deleted": "deleted",
   "column.created": "created",
   "column.renamed": "edited",
   "column.recolored": "edited",

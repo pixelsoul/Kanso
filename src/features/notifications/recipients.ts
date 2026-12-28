@@ -8,7 +8,7 @@ type People = Pick<typeof card.$inferSelect, "id" | "assigneeId" | "createdById"
 
 /** Who has something to do with a card. */
 export async function peopleOnCard(tx: Transaction, kind: NotificationKind, about: People) {
-  if (kind === "assigned") return [about.assigneeId]
+  if (kind === "assigned" || kind === "reminded") return [about.assigneeId]
   const people = [about.assigneeId, about.createdById]
   if (kind !== "commented") return people
   const comments = await tx
@@ -22,7 +22,7 @@ export async function peopleOnCard(tx: Transaction, kind: NotificationKind, abou
 export async function membersWanting(
   tx: Transaction,
   kind: NotificationKind,
-  { projectId, actorId, among }: { projectId: string; actorId: string; among: SQL | undefined },
+  { projectId, actorId, among }: { projectId: string; actorId: string | null; among: SQL | undefined },
 ) {
   const rule = (await getNotificationRules(tx))[kind]
   if (rule === "never") return []
@@ -37,7 +37,7 @@ export async function membersWanting(
     .where(
       and(
         eq(projectMember.projectId, projectId),
-        ne(projectMember.userId, actorId),
+        actorId ? ne(projectMember.userId, actorId) : undefined,
         among,
         rule === "on" ? or(isOn, isNull(notificationChoice.isOn)) : isOn,
       ),

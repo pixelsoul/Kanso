@@ -5,4 +5,6 @@ export async function register() {
   await runMigrations()
   const { startEmailWorker } = await import("./features/email/worker")
   startEmailWorker()
+  const { startAutomationWorker } = await import("./features/automations/worker")
+  startAutomationWorker()
 }

@@ -1,8 +1,10 @@
-import { and, eq } from "drizzle-orm"
+import { eq } from "drizzle-orm"
 import type { z } from "zod"
 import { db } from "@/db"
 import { cardLabel, label } from "@/db/schema"
 import { record } from "@/features/activity/record"
+import { runAutomations } from "@/features/automations/run"
+import { labelCard } from "@/features/cards/change-card"
 import { requireCard, requireLabel, requireProject } from "@/features/projects/access"
 import { AppError, isUniqueViolation, NotFoundError } from "@/lib/errors"
 import type {
@@ -92,14 +94,7 @@ export async function setCardLabel(
   if (card.projectId !== foundLabel.projectId) throw new NotFoundError("Label")
 
   await db.transaction(async (tx) => {
-    const changed = attached
-      ? await tx.insert(cardLabel).values({ cardId, labelId }).onConflictDoNothing().returning()
-      : await tx
-          .delete(cardLabel)
-          .where(and(eq(cardLabel.cardId, cardId), eq(cardLabel.labelId, labelId)))
-          .returning()
-    if (changed.length === 0) return
-    const type = attached ? "card.labeled" : "card.unlabeled"
-    await record(tx, userId, card.place, { type, name: foundLabel.name })
+    const isChanged = await labelCard(tx, userId, card, foundLabel, attached)
+    if (isChanged && attached) await runAutomations(tx, userId, cardId, [{ type: "labeled", labelId }])
   })
 }

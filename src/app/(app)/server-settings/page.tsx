@@ -9,6 +9,7 @@ import { RuleList } from "@/features/notifications/components/rule-list"
 import { getNotificationRules } from "@/features/notifications/queries"
 import { isServerAdmin } from "@/features/projects/access"
 import { AssignCardsSwitch } from "@/features/server-settings/components/assign-cards-switch"
+import { TimeZoneField } from "@/features/server-settings/components/time-zone-field"
 import { getServerSettings } from "@/features/server-settings/queries"
 import { requireUser } from "@/lib/session"
 
@@ -25,7 +26,7 @@ export default function ServerSettingsPage() {
 async function ServerSettings() {
   const user = await requireUser()
   if (!(await isServerAdmin(user.id))) notFound()
-  const [{ assignCardsToCreator }, email, rules] = await Promise.all([
+  const [{ assignCardsToCreator, timeZone }, email, rules] = await Promise.all([
     getServerSettings(),
     getEmailSetup(),
     getNotificationRules(),
@@ -39,6 +40,7 @@ async function ServerSettings() {
       </div>
       <SettingsSection title="Cards">
         <AssignCardsSwitch isOn={assignCardsToCreator} />
+        <TimeZoneField timeZone={timeZone} zones={Intl.supportedValuesOf("timeZone")} />
       </SettingsSection>
       <EmailSection setup={email} />
       {email && (

@@ -1,6 +1,7 @@
 /** What people can be told about. The names are stored, so don't rename one that exists. */
 export const NOTIFICATION_KINDS = [
   "assigned",
+  "reminded",
   "commented",
   "finished",
   "rescheduled",
@@ -25,6 +26,11 @@ export const NOTIFICATIONS: Record<NotificationKind, Details> = {
   assigned: {
     label: "A card is assigned to you",
     description: "Someone else gives you a card.",
+    rule: "on",
+  },
+  reminded: {
+    label: "Reminders",
+    description: "An automation of a board reminds you of a card assigned to you.",
     rule: "on",
   },
   commented: {

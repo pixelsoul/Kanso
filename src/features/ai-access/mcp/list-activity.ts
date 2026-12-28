@@ -1,5 +1,6 @@
 import { z } from "zod"
 import * as activity from "@/features/activity/queries"
+import { whoDid } from "@/features/activity/who-did"
 import { requireProject } from "@/features/projects/access"
 
 export const listActivitySchema = z.object({
@@ -17,10 +18,10 @@ export async function listActivity(
   await requireProject(userId, projectId)
   const { entries, hasMore } = await activity.listActivity(projectId, filter)
   return {
-    entries: entries.map(({ id, createdAt, actor, via, event, ...place }) => ({
+    entries: entries.map(({ id, createdAt, actor, isAutomatic, via, event, ...place }) => ({
       id,
       at: createdAt,
-      who: actor?.name ?? "A deleted user",
+      who: whoDid({ actor, isAutomatic }),
       through: via,
       ...event,
       board: place.board?.name ?? place.boardName,

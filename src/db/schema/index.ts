@@ -1,6 +1,7 @@
 export * from "./access-key"
 export * from "./activity"
 export * from "./auth"
+export * from "./automation"
 export * from "./avatar"
 export * from "./board-template"
 export * from "./email"

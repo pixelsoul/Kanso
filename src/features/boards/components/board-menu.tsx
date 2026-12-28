@@ -1,12 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { AlignLeft, ChartColumn, Download, History, LayoutTemplate } from "lucide-react"
+import { AlignLeft, ChartColumn, Download, History, LayoutTemplate, Zap } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ManageMenu } from "@/components/shared/manage-menu"
 import { DropdownMenuCheckboxItem, DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { activityPath } from "@/features/activity/filter"
+import { automationsPath } from "@/features/automations/automations-path"
 import { statisticsPath } from "@/features/statistics/statistics-path"
 import { SaveTemplateDialog } from "@/features/templates/components/save-template-dialog"
 import type { OwnTemplateName } from "@/features/templates/queries"
@@ -47,6 +48,11 @@ export function BoardMenu({ board, templates }: BoardMenuProps) {
         >
           <AlignLeft /> Show descriptions
         </DropdownMenuCheckboxItem>
+        <DropdownMenuItem asChild>
+          <Link href={automationsPath(boardId)}>
+            <Zap /> Automations
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href={statisticsPath(board.project.id, boardId)}>
             <ChartColumn /> Statistics

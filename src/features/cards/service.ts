@@ -1,10 +1,10 @@
-import { and, asc, eq, inArray, sql } from "drizzle-orm"
+import { and, eq, inArray, sql } from "drizzle-orm"
 import type { z } from "zod"
 import { db, type Transaction } from "@/db"
-import { boardColumn, card, cardLabel, project } from "@/db/schema"
+import { card, cardLabel, project } from "@/db/schema"
 import { record } from "@/features/activity/record"
 import { deleteWithFiles } from "@/features/attachments/service"
-import { noticesOf } from "@/features/notifications/card-notice"
+import { runAutomations } from "@/features/automations/run"
 import { notifyAboutCard } from "@/features/notifications/notify"
 import {
   requireAssigneeInProject,
@@ -14,8 +14,8 @@ import {
 } from "@/features/projects/access"
 import { defaultAssignee } from "@/features/server-settings/default-assignee"
 import { NotFoundError } from "@/lib/errors"
-import { positionAtEnd, positionAtStart, positionBefore } from "@/lib/position"
-import { cardChanges } from "./card-changes"
+import { positionAtEnd, positionAtStart } from "@/lib/position"
+import { editCard, isNewToAssignee, lockCard, lockSiblings, placeCard } from "./change-card"
 import type {
   createCardSchema,
   deleteCardSchema,
@@ -23,20 +23,6 @@ import type {
   moveCardSchema,
   updateCardSchema,
 } from "./schemas"
-
-/** Locks the column, so two people dropping cards into it at once can't get the same position. */
-async function lockSiblings(tx: Transaction, columnId: string) {
-  await tx
-    .select({ id: boardColumn.id })
-    .from(boardColumn)
-    .where(eq(boardColumn.id, columnId))
-    .for("update")
-  return tx
-    .select({ id: card.id, position: card.position })
-    .from(card)
-    .where(eq(card.columnId, columnId))
-    .orderBy(asc(card.position))
-}
 
 async function takeCardNumber(tx: Transaction, projectId: string) {
   const [updated] = await tx
@@ -46,10 +32,6 @@ async function takeCardNumber(tx: Transaction, projectId: string) {
     .returning({ next: project.nextCardNumber })
   return updated.next - 1
 }
-
-/** People already know about the cards they assign to themselves. */
-const isNewToAssignee = (userId: string, assigneeId: string | null | undefined) =>
-  Boolean(assigneeId) && assigneeId !== userId
 
 /** Leaving out the assignee lets the server's settings decide. Null is a choice for nobody. */
 export async function createCard(
@@ -92,6 +74,11 @@ export async function createCard(
     }
     await record(tx, userId, place, { type: "card.created", column: column.name })
     if (assigneeId) await notifyAboutCard(tx, userId, created.id, { kind: "assigned" })
+    await runAutomations(tx, userId, created.id, [
+      { type: "created", columnId: column.id },
+      ...labels.map(({ id }) => ({ type: "labeled", labelId: id }) as const),
+      ...(isDone ? [{ type: "finished" } as const] : []),
+    ])
     return created
   })
 }
@@ -100,23 +87,9 @@ export async function updateCard(
   userId: string,
   { cardId, ...changes }: z.output<typeof updateCardSchema>,
 ) {
-  const { projectId, place } = await requireCard(userId, cardId)
+  const { projectId } = await requireCard(userId, cardId)
   if (changes.assigneeId) await requireAssigneeInProject(projectId, changes.assigneeId)
-  const isAssigning = changes.assigneeId !== undefined
-  await db.transaction(async (tx) => {
-    const [before] = await tx.select().from(card).where(eq(card.id, cardId)).for("update")
-    if (!before) throw new NotFoundError("Card")
-    await tx
-      .update(card)
-      .set({
-        ...changes,
-        ...(isAssigning && { isNewToAssignee: isNewToAssignee(userId, changes.assigneeId) }),
-      })
-      .where(eq(card.id, cardId))
-    const events = await cardChanges(tx, before, changes)
-    await record(tx, userId, place, ...events)
-    await notifyAboutCard(tx, userId, cardId, ...noticesOf(events))
-  })
+  await db.transaction(async (tx) => editCard(tx, userId, await lockCard(tx, cardId), changes))
 }
 
 export async function moveCard(
@@ -129,27 +102,15 @@ export async function moveCard(
   ])
   if (current.boardId !== target.boardId) throw new NotFoundError("Column")
 
-  // Moving between columns for done cards doesn't finish a card again.
-  const doneAt = current.isDone ? current.doneAt : new Date()
-
   await db.transaction(async (tx) => {
-    const position = positionBefore(await lockSiblings(tx, columnId), cardId, beforeCardId)
-    await tx
-      .update(card)
-      .set({ columnId, position, doneAt: target.isDone ? doneAt : null })
-      .where(eq(card.id, cardId))
-    // Only the order within a column is nothing to tell about.
-    if (current.columnId === columnId) return
-    await record(tx, userId, current.place, {
-      type: "card.moved",
-      from: current.columnName,
-      to: target.name,
-    })
-    const isFinished = target.isDone && !current.isDone
-    await notifyAboutCard(tx, userId, cardId, {
-      kind: isFinished ? "finished" : "moved",
-      column: target.name,
-    })
+    const before = await lockCard(tx, cardId)
+    await placeCard(tx, userId, before, target, beforeCardId)
+    if (before.column.id === columnId) return
+    const isFinished = target.isDone && !before.column.isDone
+    await runAutomations(tx, userId, cardId, [
+      { type: "moved", columnId },
+      ...(isFinished ? [{ type: "finished" } as const] : []),
+    ])
   })
 }
 
