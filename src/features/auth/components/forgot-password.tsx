@@ -1,4 +1,4 @@
-/** There is no email service, so a person has to help. */
+/** A person has to help: not every server can send email. */
 export function ForgotPassword() {
   return (
     <details className="text-sm text-muted-foreground">

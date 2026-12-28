@@ -5,6 +5,7 @@ import type { z } from "zod"
 import { db } from "@/db"
 import { projectInvite } from "@/db/schema"
 import { record } from "@/features/activity/record"
+import { notifyAboutJoining } from "@/features/notifications/notify"
 import { requireInvite, requireProjectAdmin } from "@/features/projects/access"
 import { addMember } from "./add-member"
 import type { createInviteSchema, deleteInviteSchema, joinProjectSchema } from "./schemas"
@@ -46,7 +47,9 @@ export async function joinProject(userId: string, { token }: z.output<typeof joi
   const { projectId } = await requireInvite(token)
   await db.transaction(async (tx) => {
     const isNew = await addMember(tx, { projectId, userId })
-    if (isNew) await record(tx, userId, { projectId }, { type: "member.joined" })
+    if (!isNew) return
+    await record(tx, userId, { projectId }, { type: "member.joined" })
+    await notifyAboutJoining(tx, userId, projectId)
   })
   return { projectId }
 }

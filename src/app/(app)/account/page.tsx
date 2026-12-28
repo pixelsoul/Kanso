@@ -6,6 +6,7 @@ import { ChangePasswordForm } from "@/features/auth/components/change-password-f
 import { RenameUserForm } from "@/features/auth/components/rename-user-form"
 import { AvatarSettings } from "@/features/avatars/components/avatar-settings"
 import { loadCurrentUser } from "@/features/avatars/load-current-user"
+import { NotificationChoices } from "@/features/notifications/components/notification-choices"
 
 export const metadata: Metadata = { title: "Your account" }
 
@@ -31,6 +32,7 @@ async function Account() {
       <SettingsSection title="Your name" description="How you appear to the people in your projects.">
         <RenameUserForm name={user.name} />
       </SettingsSection>
+      <NotificationChoices userId={user.id} email={email} />
       <SettingsSection title="Password" description="Changing it signs you out on your other devices.">
         <ChangePasswordForm email={email} />
       </SettingsSection>

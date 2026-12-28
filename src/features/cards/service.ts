@@ -4,6 +4,8 @@ import { db, type Transaction } from "@/db"
 import { boardColumn, card, cardLabel, project } from "@/db/schema"
 import { record } from "@/features/activity/record"
 import { deleteWithFiles } from "@/features/attachments/service"
+import { noticesOf } from "@/features/notifications/card-notice"
+import { notifyAboutCard } from "@/features/notifications/notify"
 import {
   requireAssigneeInProject,
   requireCard,
@@ -89,6 +91,7 @@ export async function createCard(
       cardTitle: input.title,
     }
     await record(tx, userId, place, { type: "card.created", column: column.name })
+    if (assigneeId) await notifyAboutCard(tx, userId, created.id, { kind: "assigned" })
     return created
   })
 }
@@ -110,7 +113,9 @@ export async function updateCard(
         ...(isAssigning && { isNewToAssignee: isNewToAssignee(userId, changes.assigneeId) }),
       })
       .where(eq(card.id, cardId))
-    await record(tx, userId, place, ...(await cardChanges(tx, before, changes)))
+    const events = await cardChanges(tx, before, changes)
+    await record(tx, userId, place, ...events)
+    await notifyAboutCard(tx, userId, cardId, ...noticesOf(events))
   })
 }
 
@@ -139,6 +144,11 @@ export async function moveCard(
       type: "card.moved",
       from: current.columnName,
       to: target.name,
+    })
+    const isFinished = target.isDone && !current.isDone
+    await notifyAboutCard(tx, userId, cardId, {
+      kind: isFinished ? "finished" : "moved",
+      column: target.name,
     })
   })
 }

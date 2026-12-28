@@ -3,6 +3,10 @@ import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { PageSkeleton } from "@/components/shared/page-skeleton"
 import { SettingsSection } from "@/components/shared/settings-section"
+import { EmailSection } from "@/features/email/components/email-section"
+import { getEmailSetup } from "@/features/email/queries"
+import { RuleList } from "@/features/notifications/components/rule-list"
+import { getNotificationRules } from "@/features/notifications/queries"
 import { isServerAdmin } from "@/features/projects/access"
 import { AssignCardsSwitch } from "@/features/server-settings/components/assign-cards-switch"
 import { getServerSettings } from "@/features/server-settings/queries"
@@ -21,7 +25,11 @@ export default function ServerSettingsPage() {
 async function ServerSettings() {
   const user = await requireUser()
   if (!(await isServerAdmin(user.id))) notFound()
-  const { assignCardsToCreator } = await getServerSettings()
+  const [{ assignCardsToCreator }, email, rules] = await Promise.all([
+    getServerSettings(),
+    getEmailSetup(),
+    getNotificationRules(),
+  ])
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-12 px-page py-8 sm:py-12">
@@ -32,6 +40,15 @@ async function ServerSettings() {
       <SettingsSection title="Cards">
         <AssignCardsSwitch isOn={assignCardsToCreator} />
       </SettingsSection>
+      <EmailSection setup={email} />
+      {email && (
+        <SettingsSection
+          title="Notifications"
+          description="People can change their own in their account, except for what is never sent."
+        >
+          <RuleList rules={rules} />
+        </SettingsSection>
+      )}
     </div>
   )
 }

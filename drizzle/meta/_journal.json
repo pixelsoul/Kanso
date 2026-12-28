@@ -113,6 +113,13 @@
       "when": 1798360995604,
       "tag": "0015_board_template",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798437639070,
+      "tag": "0016_email",
+      "breakpoints": true
     }
   ]
 }

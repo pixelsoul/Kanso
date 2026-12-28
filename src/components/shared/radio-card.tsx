@@ -22,7 +22,7 @@ export function RadioCard({ name, value, title, defaultChecked, children }: Radi
         required
         className="mt-1 size-4 shrink-0 accent-primary outline-none"
       />
-      <span className="grid min-w-0 gap-1">
+      <span className="grid min-w-0 content-start gap-1">
         <span className="font-medium">{title}</span>
         <span className="text-sm leading-relaxed text-muted-foreground">{children}</span>
       </span>
