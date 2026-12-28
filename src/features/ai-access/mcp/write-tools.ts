@@ -22,7 +22,7 @@ export function addWriteTools(add: AddTool) {
     name: "create_card",
     title: "Add a card",
     description:
-      "Adds a card to a column. Set assigneeId to null for nobody; if left out, the server's settings decide. It goes to the bottom of the column unless place is top.",
+      "Adds a card to a column. Set assigneeId to null for nobody; if left out, the server's settings decide. It goes to the bottom of the column unless place is top. The description can have Markdown.",
     schema: schemas.createCardSchema,
     writes: true,
     run: async (userId, input) => summarizeCard(userId, (await createCard(userId, input)).id),
@@ -31,7 +31,7 @@ export function addWriteTools(add: AddTool) {
     name: "update_card",
     title: "Change a card",
     description:
-      "Changes the fields you give and leaves the others alone. A new description replaces the whole old one, so read the card first to keep what is there. Null clears dueDate or assigneeId.",
+      "Changes the fields you give and leaves the others alone. A new description replaces the whole old one, so read the card first to keep what is there. It can have Markdown. Null clears dueDate or assigneeId.",
     schema: schemas.updateCardSchema,
     writes: true,
     overwrites: true,
@@ -75,7 +75,7 @@ export function addWriteTools(add: AddTool) {
     name: "add_comment",
     title: "Comment on a card",
     description:
-      "Adds a comment in the name of the person you act for, marked as made through you. Others on the card may be notified.",
+      "Adds a comment in the name of the person you act for, marked as made through you. Others on the card may be notified. It can have Markdown.",
     schema: schemas.createCommentSchema,
     writes: true,
     run: createComment,

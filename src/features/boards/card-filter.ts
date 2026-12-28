@@ -1,4 +1,5 @@
 import type { Priority } from "@/features/cards/priorities"
+import { includesText } from "@/features/rich-text/search-text"
 import type { CardData } from "./queries"
 
 export type CardFilter = { text: string; labelIds: string[]; priority: Priority | null }
@@ -12,10 +13,10 @@ type FilterableCard = Pick<CardData, "title" | "description" | "number" | "prior
 
 /** A card must match the text and the priority, and have every chosen label. */
 export function matchesFilter(card: FilterableCard, filter: CardFilter, projectKey: string) {
-  const searchable = `${projectKey}-${card.number} ${card.title} ${card.description}`.toLowerCase()
+  const searchable = `${projectKey}-${card.number} ${card.title} ${card.description}`
   const cardLabelIds = card.cardLabels.map((cardLabel) => cardLabel.labelId)
   return (
-    searchable.includes(filter.text.trim().toLowerCase()) &&
+    includesText(searchable, filter.text.trim()) &&
     (filter.priority === null || card.priority === filter.priority) &&
     filter.labelIds.every((labelId) => cardLabelIds.includes(labelId))
   )

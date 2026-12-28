@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useBoard } from "@/features/boards/components/board-context"
 import { useAction } from "@/hooks/use-action"
 import { createCard } from "../actions"
+import { NewCardDescription } from "./new-card-description"
 import { EMPTY_DETAILS, NewCardDetails } from "./new-card-details"
 
 type NewCardFormProps = {
@@ -25,6 +26,8 @@ export function NewCardForm({ columnId, place, onClose }: NewCardFormProps) {
   const { defaultAssigneeId } = useBoard()
   const initialDetails = { ...EMPTY_DETAILS, assigneeId: defaultAssigneeId }
   const [details, setDetails] = useState(initialDetails)
+  /** Gives the next card an empty description. */
+  const [createdCount, setCreatedCount] = useState(0)
   const { run, isPending } = useAction(createCard)
 
   function submit() {
@@ -35,6 +38,7 @@ export function NewCardForm({ columnId, place, onClose }: NewCardFormProps) {
         onSuccess: () => {
           setTitle("")
           setDetails(initialDetails)
+          setCreatedCount((count) => count + 1)
           titleField.current?.focus()
         },
       },
@@ -55,18 +59,13 @@ export function NewCardForm({ columnId, place, onClose }: NewCardFormProps) {
     submit()
   }
 
-  /** Enter alone starts a new line in the description. */
-  function submitOnModifiedEnter(event: KeyboardEvent) {
-    if (event.ctrlKey || event.metaKey) submitOnEnter(event)
-  }
-
   return (
     <section
       aria-label="New card"
       className="grid shrink-0 gap-3 rounded-xl border bg-card p-4"
       onKeyDown={closeOnEscape}
     >
-      {/* The pickers contain a form of their own, so they can't be inside this one. */}
+      {/* The description and the pickers contain forms of their own, so they can't be inside this one. */}
       <form
         id={formId}
         className="grid gap-3"
@@ -87,18 +86,13 @@ export function NewCardForm({ columnId, place, onClose }: NewCardFormProps) {
           onKeyDown={submitOnEnter}
           className="min-h-11 resize-none"
         />
-        <Textarea
-          aria-label="Description"
-          placeholder="Description (optional)"
-          readOnly={isPending}
-          value={details.description}
-          onChange={({ target }) =>
-            setDetails((current) => ({ ...current, description: target.value }))
-          }
-          onKeyDown={submitOnModifiedEnter}
-          className="max-h-60 resize-none"
-        />
       </form>
+      <NewCardDescription
+        key={createdCount}
+        isDisabled={isPending}
+        onChange={(description) => setDetails((current) => ({ ...current, description }))}
+        onSubmit={submit}
+      />
       <NewCardDetails value={details} onChange={setDetails} />
       <div className="flex gap-2">
         <Button

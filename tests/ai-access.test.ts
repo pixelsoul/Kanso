@@ -152,7 +152,7 @@ it("finds cards", async () => {
   await db.insert(projectMember).values({ projectId, userId: BEN, role: "member", position: "a0" })
   const add = (title: string, more = {}) => createCard(ANNA, { columnId, title, ...more })
   await add("Late", { dueDate: "2026-01-01", assigneeId: BEN })
-  await add("Later", { dueDate: "2026-03-01", assigneeId: null, description: "100% sure" })
+  await add("Later", { dueDate: "2026-03-01", assigneeId: null, description: "**100%** sure" })
   await createCard(ANNA, { columnId: done.id, title: "Old", dueDate: "2025-01-01" })
   const call = await connect(await newKey(ANNA))
   const find = async (filter: object) =>

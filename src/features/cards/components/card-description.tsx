@@ -1,52 +1,87 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type MouseEvent } from "react"
 import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
+import { Markdown } from "@/features/rich-text/components/markdown"
+import { RichTextField } from "@/features/rich-text/components/rich-text-field"
+import { StartWriting } from "@/features/rich-text/components/start-writing"
 import { useAction } from "@/hooks/use-action"
 import { updateCard } from "../actions"
 import { CardSection } from "./card-section"
 
 export function CardDescription({ cardId, description }: { cardId: string; description: string }) {
-  /** Null while just reading. */
-  const [draft, setDraft] = useState<string | null>(null)
-  const { run, isPending } = useAction(updateCard)
-  const stopEditing = () => setDraft(null)
+  const [isEditing, setIsEditing] = useState(false)
+  const startEditing = () => setIsEditing(true)
 
-  if (draft === null) {
+  if (isEditing) {
     return (
       <CardSection title="Description">
-        <button
-          type="button"
-          onClick={() => setDraft(description)}
-          className="min-h-24 rounded-lg border border-transparent bg-muted/50 p-4 text-left break-words whitespace-pre-wrap hover:border-border"
-        >
-          {description || <span className="text-muted-foreground">Add a description…</span>}
-        </button>
+        <DescriptionEditor
+          cardId={cardId}
+          description={description}
+          onClose={() => setIsEditing(false)}
+        />
       </CardSection>
     )
   }
+  if (!description.trim()) {
+    return (
+      <CardSection title="Description">
+        <StartWriting onClick={startEditing}>Add a description…</StartWriting>
+      </CardSection>
+    )
+  }
+  return (
+    <CardSection
+      title="Description"
+      action={
+        <Button variant="ghost" size="xs" aria-label="Edit description" onClick={startEditing}>
+          Edit
+        </Button>
+      }
+    >
+      {/* A shortcut for the mouse. The button above is for everyone. */}
+      <div
+        onClick={(event) => isPlainClick(event) && startEditing()}
+        className="cursor-text rounded-lg border border-transparent bg-muted/50 p-4 hover:border-border"
+      >
+        <Markdown text={description} />
+      </div>
+    </CardSection>
+  )
+}
+
+/** Not when following a link, copying code or selecting text. */
+const isPlainClick = ({ target }: MouseEvent) =>
+  !(target as Element).closest("a, button, pre") && window.getSelection()?.isCollapsed !== false
+
+type DescriptionEditorProps = { cardId: string; description: string; onClose: () => void }
+
+function DescriptionEditor({ cardId, description, onClose }: DescriptionEditorProps) {
+  const [draft, setDraft] = useState(description)
+  const { run, isPending } = useAction(updateCard)
+
+  function save() {
+    if (!isPending) run({ cardId, description: draft }, { onSuccess: onClose })
+  }
 
   return (
-    <CardSection title="Description">
-      <Textarea
-        autoFocus
-        aria-label="Description"
-        rows={6}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
+    <>
+      <RichTextField
+        label="Description"
+        placeholder="Add a description…"
+        defaultValue={description}
+        onChange={setDraft}
+        onSubmit={save}
       />
       <div className="flex gap-2">
-        <Button
-          disabled={isPending}
-          onClick={() => run({ cardId, description: draft }, { onSuccess: stopEditing })}
-        >
+        <Button disabled={isPending} onClick={save}>
           Save
         </Button>
-        <Button variant="ghost" onClick={stopEditing}>
+        <Button variant="ghost" onClick={onClose}>
           Cancel
         </Button>
       </div>
-    </CardSection>
+    </>
   )
 }

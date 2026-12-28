@@ -1,19 +1,19 @@
 "use client"
 
-import { useState } from "react"
 import { format } from "date-fns"
 import { X } from "lucide-react"
 import { Hint } from "@/components/shared/hint"
 import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
 import { AutomationAvatar } from "@/features/activity/components/automation-avatar"
 import { AN_AUTOMATION } from "@/features/activity/who-did"
 import { UserAvatar } from "@/features/avatars/components/user-avatar"
 import type { CardData } from "@/features/boards/queries"
+import { Markdown } from "@/features/rich-text/components/markdown"
 import { useAction } from "@/hooks/use-action"
 import { authClient } from "@/lib/auth-client"
-import { createComment, deleteComment } from "../actions"
+import { deleteComment } from "../actions"
 import { CardSection } from "./card-section"
+import { CommentForm } from "./comment-form"
 
 type Comment = CardData["comments"][number]
 
@@ -21,7 +21,7 @@ export function CardComments({ cardId, comments }: { cardId: string; comments: C
   const { data: session } = authClient.useSession()
   return (
     <CardSection title="Comments">
-      <ul className="grid gap-4">
+      <ul className="grid grid-cols-1 gap-4">
         {comments.map((comment) => (
           <CommentItem
             key={comment.id}
@@ -72,31 +72,7 @@ function CommentItem({ comment, canDelete }: { comment: Comment; canDelete: bool
           </Hint>
         )}
       </div>
-      <p className="break-words whitespace-pre-wrap">{comment.body}</p>
+      <Markdown text={comment.body} />
     </li>
-  )
-}
-
-function CommentForm({ cardId }: { cardId: string }) {
-  const [body, setBody] = useState("")
-  const { run, isPending } = useAction(createComment)
-  return (
-    <form
-      className="grid justify-items-start gap-3"
-      onSubmit={(event) => {
-        event.preventDefault()
-        run({ cardId, body }, { onSuccess: () => setBody("") })
-      }}
-    >
-      <Textarea
-        aria-label="New comment"
-        placeholder="Write a comment…"
-        value={body}
-        onChange={(event) => setBody(event.target.value)}
-      />
-      <Button type="submit" variant="secondary" disabled={isPending || !body.trim()}>
-        Comment
-      </Button>
-    </form>
   )
 }

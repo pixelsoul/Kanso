@@ -1,8 +1,10 @@
 "use client"
 
+import { useMemo } from "react"
 import { useBoard } from "@/features/boards/components/board-context"
 import type { CardData } from "@/features/boards/queries"
 import { LabelBadge } from "@/features/labels/components/label-badge"
+import { toExcerpt } from "@/features/rich-text/plain-text"
 import { cn } from "@/lib/utils"
 import { CardTileFooter } from "./card-tile-footer"
 import { PriorityTag } from "./priority-tag"
@@ -31,11 +33,15 @@ export function CardTile({ card, isDone, className }: CardTileProps) {
 /** The first two lines, unless the board hides descriptions. */
 function DescriptionPreview({ description }: Pick<CardData, "description">) {
   const { showDescriptions } = useBoard()
-  if (!showDescriptions || !description.trim()) return null
+  const excerpt = useMemo(
+    () => (showDescriptions ? toExcerpt(description) : ""),
+    [showDescriptions, description],
+  )
+  if (!excerpt) return null
 
   return (
     <p className="line-clamp-2 text-sm leading-relaxed wrap-anywhere text-muted-foreground">
-      {description}
+      {excerpt}
     </p>
   )
 }

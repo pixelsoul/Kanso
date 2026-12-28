@@ -8,7 +8,7 @@ export type Message = {
   place?: string[]
   /** What else there is to say. */
   text?: string
-  /** What someone wrote. */
+  /** What someone wrote, in Markdown. */
   quote?: string
   button: { label: string; path: string }
   /** About their account, so not something they can turn off. */

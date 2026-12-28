@@ -1,0 +1,176 @@
+/* Formatted text, both while writing it (in the editor) and when it's finished. */
+.rich-text {
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+
+  > * + *,
+  blockquote > * + *,
+  li > * + * {
+    margin-top: 0.75em;
+  }
+  :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  > * + :is(h1, h2, h3, h4, h5, h6) {
+    margin-top: 1.25em;
+  }
+  h1 {
+    font-size: 1.35em;
+  }
+  h2 {
+    font-size: 1.2em;
+  }
+  h3 {
+    font-size: 1.08em;
+  }
+
+  :is(ul, ol) {
+    padding-left: 1.6em;
+  }
+  ul {
+    list-style: disc;
+  }
+  ol {
+    list-style: decimal;
+  }
+  li::marker {
+    color: var(--muted-foreground);
+  }
+  li + li,
+  li > :is(ul, ol) {
+    margin-top: 0.35em;
+  }
+
+  a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in oklch, var(--primary) 45%, transparent);
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+  blockquote {
+    padding-left: 1em;
+    border-left: 3px solid var(--border);
+    color: var(--muted-foreground);
+  }
+  hr {
+    margin-block: 1.5em;
+  }
+
+  code {
+    font-family: var(--font-geist-mono), monospace;
+    font-size: 0.9em;
+  }
+  :not(pre) > code {
+    padding: 0.15em 0.4em;
+    border-radius: var(--radius-sm);
+    background: color-mix(in oklch, var(--foreground) 9%, transparent);
+  }
+  :is(.code-block, pre) {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: color-mix(in oklch, var(--foreground) 4%, transparent);
+    color: var(--foreground);
+  }
+  pre {
+    overflow-x: auto;
+    padding: 0.9em 1rem;
+    line-height: 1.6;
+    /* Long lines of code scroll. Breaking them changes what they seem to say. */
+    overflow-wrap: normal;
+    white-space: pre;
+  }
+  .code-block pre {
+    padding-top: 0.1em;
+    border: 0;
+    background: none;
+  }
+
+  /* Wide tables scroll by themselves. */
+  table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  :is(th, td) {
+    padding: 0.45em 0.8em;
+    border: 1px solid var(--border);
+    text-align: left;
+    overflow-wrap: normal;
+  }
+
+  /* Lists of tasks: `li` comes from Markdown, `[data-type]` from the editor. */
+  :is(.contains-task-list, [data-type="taskList"]) {
+    padding-left: 0.2em;
+    list-style: none;
+  }
+  .task-list-item input {
+    margin-right: 0.55em;
+  }
+  [data-type="taskList"] > li {
+    display: flex;
+    gap: 0.55em;
+    > div {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}
+
+/* Colors of code. All have at least 4.5:1 contrast. */
+.rich-text {
+  --code-keyword: oklch(0.48 0.2 300);
+  --code-string: oklch(0.47 0.12 150);
+  --code-number: oklch(0.5 0.14 45);
+  --code-name: oklch(0.48 0.15 255);
+  --code-comment: oklch(0.5 0.02 var(--hue));
+}
+.dark .rich-text {
+  --code-keyword: oklch(0.8 0.12 305);
+  --code-string: oklch(0.82 0.13 150);
+  --code-number: oklch(0.82 0.11 65);
+  --code-name: oklch(0.8 0.1 250);
+  --code-comment: oklch(0.73 0.02 var(--hue));
+}
+.rich-text pre {
+  :is(.hljs-keyword, .hljs-literal, .hljs-selector-tag, .hljs-tag, .hljs-name, .hljs-doctag) {
+    color: var(--code-keyword);
+  }
+  :is(.hljs-string, .hljs-regexp, .hljs-symbol, .hljs-addition) {
+    color: var(--code-string);
+  }
+  :is(.hljs-number, .hljs-type, .hljs-built_in, .hljs-selector-class, .hljs-selector-id) {
+    color: var(--code-number);
+  }
+  :is(.hljs-title, .hljs-attr, .hljs-attribute, .hljs-variable, .hljs-property, .hljs-section) {
+    color: var(--code-name);
+  }
+  :is(.hljs-comment, .hljs-quote, .hljs-meta) {
+    color: var(--code-comment);
+  }
+  .hljs-deletion {
+    color: var(--destructive);
+  }
+  .hljs-emphasis {
+    font-style: italic;
+  }
+  .hljs-strong {
+    font-weight: 600;
+  }
+}
+
+/* The editor itself. */
+.rich-text.ProseMirror {
+  outline: none;
+
+  .is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+}

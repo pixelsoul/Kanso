@@ -43,6 +43,16 @@ In a project's **Settings**, an admin can create an invite link under **Members*
 people. It works for 7 days, starts with `APP_URL`, and lets anyone who has it join. People without
 an account can create one on the way, unless `DISABLE_SIGNUPS` is `true`.
 
+## Formatted text
+
+Descriptions and comments can have headings, lists, links and code snippets with colors. Click the text
+to write, and use the buttons or type Markdown: `**bold**`, `- ` for a list, three backticks for code.
+Pasted Markdown is turned into formatted text too. Ctrl+Enter (or Cmd+Enter) saves.
+
+It is all stored as Markdown, so search, exports and AI apps can read it. The editor shows tables as
+their Markdown source. HTML is shown as text and never run, and pictures from other websites become
+links, so those sites can't see who opens a card.
+
 ## Activity
 
 Each project keeps a log of who did what: every change to its boards, columns, cards, labels and
@@ -278,6 +288,10 @@ shows every place that has to know about it.
 
 To let AI apps do it too, add it to `src/features/ai-access/mcp/write-tools.ts`, using the same schema and
 service.
+
+Formatted text is Markdown everywhere but in the editor. `to-doc.ts` and `to-markdown.ts` in
+`src/features/rich-text` translate; something new in the editor needs a line in both. Use `Markdown` to
+show such text and `toPlainText` where only words fit.
 
 To tell people about something new, add a kind to `src/features/notifications/kinds.ts` and call
 `notify…` from `src/features/notifications/notify.ts` in the same transaction. It only puts emails in
