@@ -1,7 +1,7 @@
 "use client"
 
 import { format } from "date-fns"
-import { X } from "lucide-react"
+import { MessageSquare, X } from "lucide-react"
 import { Hint } from "@/components/shared/hint"
 import { Button } from "@/components/ui/button"
 import { AutomationAvatar } from "@/features/activity/components/automation-avatar"
@@ -20,16 +20,18 @@ type Comment = CardData["comments"][number]
 export function CardComments({ cardId, comments }: { cardId: string; comments: Comment[] }) {
   const { data: session } = authClient.useSession()
   return (
-    <CardSection title="Comments">
-      <ul className="grid grid-cols-1 gap-4">
-        {comments.map((comment) => (
-          <CommentItem
-            key={comment.id}
-            comment={comment}
-            canDelete={comment.isAutomatic || comment.authorId === session?.user.id}
-          />
-        ))}
-      </ul>
+    <CardSection icon={MessageSquare} title="Comments" count={comments.length}>
+      {comments.length > 0 && (
+        <ul className="grid grid-cols-1 gap-4">
+          {comments.map((comment) => (
+            <CommentItem
+              key={comment.id}
+              comment={comment}
+              canDelete={comment.isAutomatic || comment.authorId === session?.user.id}
+            />
+          ))}
+        </ul>
+      )}
       <CommentForm cardId={cardId} />
     </CardSection>
   )

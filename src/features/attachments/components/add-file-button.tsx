@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef } from "react"
-import { Paperclip } from "lucide-react"
+import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 export function AddFileButton({ onFiles }: { onFiles: (files: File[]) => void }) {
@@ -22,10 +22,10 @@ export function AddFileButton({ onFiles }: { onFiles: (files: File[]) => void })
       />
       <Button
         variant="ghost"
-        className="w-full justify-start text-muted-foreground"
+        className="h-11 w-full border-dashed border-input text-muted-foreground"
         onClick={() => input.current?.click()}
       >
-        <Paperclip /> Add file
+        <Plus /> Add file
         <span className="hidden font-normal opacity-75 sm:inline">or drop or paste one here</span>
       </Button>
     </>

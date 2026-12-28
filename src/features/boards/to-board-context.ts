@@ -12,7 +12,7 @@ export const toBoardContext = (
   projectKey: project.key,
   labels: project.labels,
   members: project.members.map((member) => member.user),
-  columns: columns.map(({ id, name, isDone }) => ({ id, name, isDone })),
+  columns: columns.map(({ id, name, color, isDone }) => ({ id, name, color, isDone })),
   showDescriptions,
   ...extras,
 })

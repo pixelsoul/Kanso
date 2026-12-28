@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type MouseEvent } from "react"
+import { AlignLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Markdown } from "@/features/rich-text/components/markdown"
 import { RichTextField } from "@/features/rich-text/components/rich-text-field"
@@ -15,7 +16,7 @@ export function CardDescription({ cardId, description }: { cardId: string; descr
 
   if (isEditing) {
     return (
-      <CardSection title="Description">
+      <CardSection icon={AlignLeft} title="Description">
         <DescriptionEditor
           cardId={cardId}
           description={description}
@@ -26,16 +27,17 @@ export function CardDescription({ cardId, description }: { cardId: string; descr
   }
   if (!description.trim()) {
     return (
-      <CardSection title="Description">
+      <CardSection icon={AlignLeft} title="Description">
         <StartWriting onClick={startEditing}>Add a description…</StartWriting>
       </CardSection>
     )
   }
   return (
     <CardSection
+      icon={AlignLeft}
       title="Description"
       action={
-        <Button variant="ghost" size="xs" aria-label="Edit description" onClick={startEditing}>
+        <Button variant="outline" size="xs" aria-label="Edit description" onClick={startEditing}>
           Edit
         </Button>
       }
@@ -43,7 +45,7 @@ export function CardDescription({ cardId, description }: { cardId: string; descr
       {/* A shortcut for the mouse. The button above is for everyone. */}
       <div
         onClick={(event) => isPlainClick(event) && startEditing()}
-        className="cursor-text rounded-lg border border-transparent bg-muted/50 p-4 hover:border-border"
+        className="cursor-text rounded-lg border bg-muted/40 p-4 transition-colors hover:border-ring"
       >
         <Markdown text={description} />
       </div>

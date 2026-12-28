@@ -1,6 +1,6 @@
 "use client"
 
-import { X } from "lucide-react"
+import { ListChecks, X } from "lucide-react"
 import { Hint } from "@/components/shared/hint"
 import { QuickAdd } from "@/components/shared/quick-add"
 import { Button } from "@/components/ui/button"
@@ -15,18 +15,29 @@ type Subtask = CardData["subtasks"][number]
 
 export function CardSubtasks({ cardId, subtasks }: { cardId: string; subtasks: Subtask[] }) {
   const { run } = useAction(createSubtask)
+  const doneCount = subtasks.filter(({ isDone }) => isDone).length
   return (
-    <CardSection title="Subtasks">
-      <ul className="grid gap-1">
-        {subtasks.map((subtask) => (
-          <SubtaskItem key={subtask.id} subtask={subtask} />
-        ))}
-      </ul>
-      <QuickAdd
-        label="Add subtask"
-        placeholder="What needs doing?"
-        onAdd={(title) => run({ cardId, title })}
-      />
+    <CardSection
+      icon={ListChecks}
+      title="Subtasks"
+      count={subtasks.length > 0 && `${doneCount} of ${subtasks.length} done`}
+    >
+      <div className="divide-y rounded-lg border">
+        {subtasks.length > 0 && (
+          <ul className="divide-y">
+            {subtasks.map((subtask) => (
+              <SubtaskItem key={subtask.id} subtask={subtask} />
+            ))}
+          </ul>
+        )}
+        <div className="p-1">
+          <QuickAdd
+            label="Add subtask"
+            placeholder="What needs doing?"
+            onAdd={(title) => run({ cardId, title })}
+          />
+        </div>
+      </div>
     </CardSection>
   )
 }
@@ -38,8 +49,8 @@ function SubtaskItem({ subtask }: { subtask: Subtask }) {
   const isDone = update.isPending ? !subtask.isDone : subtask.isDone
 
   return (
-    <li className="group flex items-center gap-2">
-      <label className="flex min-w-0 flex-1 items-center gap-3 py-1.5">
+    <li className="flex items-center gap-2 pr-2">
+      <label className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-5">
         <Checkbox
           checked={isDone}
           disabled={update.isPending}

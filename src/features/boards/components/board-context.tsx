@@ -4,7 +4,7 @@ import { createContext, useContext } from "react"
 import type { AvatarUser } from "@/features/avatars/appearance"
 import type { BoardColumnData, LabelData } from "../queries"
 
-export type ColumnSummary = Pick<BoardColumnData, "id" | "name" | "isDone">
+export type ColumnSummary = Pick<BoardColumnData, "id" | "name" | "color" | "isDone">
 
 export type BoardContextValue = {
   projectId: string

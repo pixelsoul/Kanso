@@ -1,16 +1,14 @@
 "use client"
 
-import { LocalTime } from "@/components/shared/local-time"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { CardAttachments } from "@/features/attachments/components/card-attachments"
-import { UserAvatar } from "@/features/avatars/components/user-avatar"
-import { useBoard, type ColumnSummary } from "@/features/boards/components/board-context"
+import type { ColumnSummary } from "@/features/boards/components/board-context"
 import type { CardData } from "@/features/boards/queries"
 import { CardComments } from "./card-comments"
 import { CardDescription } from "./card-description"
+import { CardHeader } from "./card-header"
 import { CardSidebar } from "./card-sidebar"
 import { CardSubtasks } from "./card-subtasks"
-import { CardTitleField } from "./card-title-field"
 
 /** Escape in a text area or quick-add field shouldn't close the card and lose what was typed. */
 const isHandlingEscape = ({ target }: KeyboardEvent) =>
@@ -19,47 +17,27 @@ const isHandlingEscape = ({ target }: KeyboardEvent) =>
 type CardDialogProps = { card: CardData; column: ColumnSummary; onClose: () => void }
 
 export function CardDialog({ card, column, onClose }: CardDialogProps) {
-  const { projectKey } = useBoard()
-  const code = `${projectKey}-${card.number}`
-
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent
         aria-describedby={undefined}
-        className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-4xl sm:p-8"
+        className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl"
         // Without this the title is focused, and a stray key would edit it.
         onOpenAutoFocus={(event) => event.preventDefault()}
         onEscapeKeyDown={(event) => isHandlingEscape(event) && event.preventDefault()}
       >
-        <DialogHeader>
-          <div className="flex items-center gap-3 pr-8 text-sm text-muted-foreground">
-            <DialogTitle className="shrink-0 text-sm font-normal">
-              {code}
-              <span className="sr-only">: {card.title}</span>
-            </DialogTitle>
-            <UserAvatar user={card.createdBy} className="size-6 text-[0.625rem]" />
-            <p className="flex min-w-0 flex-wrap gap-x-3">
-              <span className="truncate">
-                Created by {card.createdBy?.name ?? "a deleted user"}
-              </span>
-              <LocalTime date={card.createdAt} />
-              {card.archivedAt && (
-                <span className="font-medium text-foreground">
-                  Archived <LocalTime date={card.archivedAt} />
-                </span>
-              )}
-            </p>
-          </div>
-          <CardTitleField key={card.title} cardId={card.id} title={card.title} />
-        </DialogHeader>
-        <div className="grid gap-10 sm:grid-cols-[1fr_15rem]">
-          <div className="grid min-w-0 grid-cols-1 content-start gap-9">
+        <CardHeader card={card} onClose={onClose} />
+        {/* On phones everything scrolls together. Next to each other, each side scrolls by itself. */}
+        <div className="grid min-h-0 grid-cols-1 overflow-y-auto md:grid-cols-[minmax(0,1fr)_22rem] md:grid-rows-[minmax(0,1fr)] md:overflow-hidden">
+          <div className="min-w-0 divide-y px-6 py-7 md:overflow-y-auto md:px-8">
             <CardDescription cardId={card.id} description={card.description} />
             <CardSubtasks cardId={card.id} subtasks={card.subtasks} />
             <CardAttachments cardId={card.id} attachments={card.attachments} />
             <CardComments cardId={card.id} comments={card.comments} />
           </div>
-          <CardSidebar card={card} column={column} onClose={onClose} />
+          <div className="border-t bg-lane px-6 py-7 md:overflow-y-auto md:border-t-0 md:border-l">
+            <CardSidebar card={card} column={column} />
+          </div>
         </div>
       </DialogContent>
     </Dialog>

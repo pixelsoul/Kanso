@@ -20,6 +20,7 @@ type PrioritySelectProps<Value> = {
   onChange: (value: Value) => void
   /** Small enough to sit in a row with other choices. */
   compact?: boolean
+  className?: string
 }
 
 /** Pass `anyLabel` for filtering: it adds a choice that means "don't filter", given as null. */
@@ -35,12 +36,15 @@ export function PrioritySelect(
 
   return (
     <Select value={props.value ?? ANY} onValueChange={change}>
-      <SelectTrigger aria-label={props.ariaLabel} className={props.compact ? COMPACT_TRIGGER : "min-w-32"}>
+      <SelectTrigger
+        aria-label={props.ariaLabel}
+        className={cn(props.compact ? COMPACT_TRIGGER : "min-w-32", props.className)}
+      >
         <SelectValue>
           {props.compact ? (
             <CompactValue value={props.value ?? "none"} />
           ) : props.value ? (
-            PRIORITY_DISPLAY[props.value].label
+            <FlaggedValue value={props.value} />
           ) : (
             props.anyLabel
           )}
@@ -55,6 +59,15 @@ export function PrioritySelect(
         ))}
       </SelectContent>
     </Select>
+  )
+}
+
+function FlaggedValue({ value }: { value: Priority }) {
+  const { label, className } = PRIORITY_DISPLAY[value]
+  return (
+    <>
+      <Flag aria-hidden className={cn("size-4", className)} /> {label}
+    </>
   )
 }
 

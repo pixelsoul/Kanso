@@ -39,7 +39,7 @@ export function DatePicker({ label, value, onChange, compact }: DatePickerProps)
           size={compact ? "xs" : "default"}
           aria-label={selected ? `${label}: ${text}` : `${label}: none`}
           className={cn(
-            !compact && "w-full justify-start font-normal",
+            !compact && "w-full justify-start px-3 font-normal",
             !compact && !selected && "text-muted-foreground",
           )}
         >

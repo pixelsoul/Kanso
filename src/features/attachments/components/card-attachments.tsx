@@ -1,5 +1,6 @@
 "use client"
 
+import { Paperclip } from "lucide-react"
 import { useBoard } from "@/features/boards/components/board-context"
 import type { AttachmentData } from "@/features/boards/queries"
 import { CardSection } from "@/features/cards/components/card-section"
@@ -25,7 +26,7 @@ export function CardAttachments({ cardId, attachments }: CardAttachmentsProps) {
   const files = attachments.filter((attachment) => !isMedia(attachment))
 
   return (
-    <CardSection title="Attachments">
+    <CardSection icon={Paperclip} title="Attachments" count={attachments.length}>
       {media.length > 0 && (
         <ul className="grid grid-cols-2 gap-4 lg:grid-cols-3">
           {media.map((attachment) => (
