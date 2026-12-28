@@ -3,6 +3,7 @@ import { Suspense } from "react"
 import { PageSkeleton } from "@/components/shared/page-skeleton"
 import { SettingsSection } from "@/components/shared/settings-section"
 import { ChangePasswordForm } from "@/features/auth/components/change-password-form"
+import { EmailAddress } from "@/features/auth/components/email-address"
 import { RenameUserForm } from "@/features/auth/components/rename-user-form"
 import { AvatarSettings } from "@/features/avatars/components/avatar-settings"
 import { loadCurrentUser } from "@/features/avatars/load-current-user"
@@ -32,6 +33,7 @@ async function Account() {
       <SettingsSection title="Your name" description="How you appear to the people in your projects.">
         <RenameUserForm name={user.name} />
       </SettingsSection>
+      <EmailAddress userId={user.id} email={email} />
       <NotificationChoices userId={user.id} email={email} />
       <SettingsSection title="Password" description="Changing it signs you out on your other devices.">
         <ChangePasswordForm email={email} />

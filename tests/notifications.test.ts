@@ -237,7 +237,7 @@ describe("sending", () => {
     await db.update(emailOutbox).set({ attempts: MAX_ATTEMPTS })
     await deliverEmails()
     expect(smtp.received).toEqual([])
-    await db.update(emailOutbox).set({ createdAt: sql`now() - interval '4 days'` })
+    await db.update(emailOutbox).set({ expiresAt: sql`now()` })
     await deliverEmails()
     expect(await queued()).toEqual([])
   })

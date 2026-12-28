@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto"
-import { and, eq, like, sql } from "drizzle-orm"
+import { eq, sql } from "drizzle-orm"
 import type { z } from "zod"
 import { db } from "@/db"
 import { serverAdmin, user, verification } from "@/db/schema"
 import { requireServerAdmin } from "@/features/projects/access"
 import { env } from "@/lib/env"
 import { AppError, NotFoundError } from "@/lib/errors"
-import { newResetToken, resetIdentifier, resetUrl } from "./reset-token"
+import { deleteResetLinks } from "./delete-reset-links"
+import { newResetToken, resetUrl } from "./reset-token"
 import type { createResetLinkSchema } from "./schemas"
 
 /**
@@ -28,12 +29,10 @@ export async function createResetLink(
 
   const { token, identifier, expiresAt } = newResetToken()
   await db.transaction(async (tx) => {
+    await deleteResetLinks(tx, person.id)
     await tx
-      .delete(verification)
-      .where(
-        and(eq(verification.value, person.id), like(verification.identifier, resetIdentifier("%"))),
-      )
-    await tx.insert(verification).values({ id: randomUUID(), identifier, value: person.id, expiresAt })
+      .insert(verification)
+      .values({ id: randomUUID(), identifier, value: person.id, expiresAt })
   })
   return { url: resetUrl(token, env.APP_URL), expiresAt }
 }

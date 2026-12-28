@@ -12,7 +12,7 @@ export function EmailSection({ setup }: { setup: EmailSetup | null }) {
   return (
     <SettingsSection
       title="Email"
-      description="Lets people hear about their cards without having the app open."
+      description="For notifications, forgotten passwords and confirming addresses."
       action={
         <Button variant={setup ? "outline" : "default"} onClick={() => setIsOpen(true)}>
           {setup ? "Change" : "Set up email"}

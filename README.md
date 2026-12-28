@@ -66,12 +66,14 @@ The first account on a server is its server admin, who has **Server settings** a
 sidebar. **Assign new cards to their creator** is on by default. It fills in the person creating a
 card as its assignee, and they can still choose someone else or nobody.
 
-## Email notifications
+## Email
 
 Kanso can send emails through any SMTP server, or through [Resend](https://resend.com). A server
 admin sets this up under **Email** in **Server settings**, without a restart. **Send a test email**
 there shows whether it works and, if not, what the mail server said. Most services only accept a
 sender address of a domain you verified with them.
+
+### Notifications
 
 These can be sent. Nobody gets an email about what they did themselves:
 
@@ -87,15 +89,28 @@ These can be sent. Nobody gets an email about what they did themselves:
 For each one, a server admin decides whether it is on by default, off by default or never sent.
 Apart from what is never sent, people choose for themselves in their account.
 
-Emails go to the address someone signs in with, which Kanso doesn't verify. If the mail server can't
+If the mail server can't
 be reached, they are tried again for about half a day. Links in them start with `APP_URL`. The
 password or API key is encrypted with `BETTER_AUTH_SECRET`, so enter it again if you change that.
 
+### Accounts
+
+With email set up, people can also:
+
+- get a link to choose a new password, with **Forgot your password?** on the sign-in page
+- confirm that their address is right. New accounts get a link for that by themselves, and others are
+  reminded on the home page. Nobody is locked out until they do
+- change their address in their account. It changes once they open the link sent to the new one, and
+  the old address gets a notice
+
+These aren't notifications, so nobody can turn them off. Only turning off **Send email** in
+**Server settings** stops them.
+
 ## Forgotten passwords
 
-Kanso doesn't send reset links itself, so a person has to help. The server admin has **People** at the bottom of
-the sidebar. **Reset password** there makes a link that works once, for 24 hours, and lets that
-person choose a new password. Project admins can't do this.
+With [email](#email) set up, people can help themselves. Without it, a person has to help. The server
+admin has **People** at the bottom of the sidebar. **Reset password** there makes a link that works
+once, for 24 hours, and lets that person choose a new password. Project admins can't do this.
 
 If you are the server admin and locked out, make a link for yourself on the server:
 

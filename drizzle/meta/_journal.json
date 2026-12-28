@@ -120,6 +120,13 @@
       "when": 1798437639070,
       "tag": "0016_email",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798438477642,
+      "tag": "0017_account_emails",
+      "breakpoints": true
     }
   ]
 }

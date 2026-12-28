@@ -6,9 +6,13 @@ export type Message = {
   title?: string
   /** Where that is, from large to small. */
   place?: string[]
+  /** What else there is to say. */
+  text?: string
   /** What someone wrote. */
   quote?: string
   button: { label: string; path: string }
+  /** About their account, so not something they can turn off. */
+  isAboutAccount?: boolean
 }
 
 export const subjectOf = ({ heading, title }: Message) =>

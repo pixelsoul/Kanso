@@ -77,8 +77,9 @@ export async function sendTestEmail(userId: string) {
   try {
     await sendMessage(settings, email, {
       heading: `${APP_NAME} can send email`,
-      quote: "This is a test from your server settings. If you can read it, everything works.",
+      text: "This is a test from your server settings. If you can read it, everything works.",
       button: { label: `Open ${APP_NAME}`, path: "/" },
+      isAboutAccount: true,
     })
   } catch (error) {
     throw new AppError(`The test email wasn't sent. ${errorText(error)}`)

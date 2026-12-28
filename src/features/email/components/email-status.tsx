@@ -18,7 +18,7 @@ export function EmailStatus({ setup }: { setup: EmailSetup }) {
   return (
     <div className="grid gap-4">
       <SwitchField
-        label="Send notifications by email"
+        label="Send email"
         description={`Through ${service}, from ${fromAddress}.`}
         checked={isEnabled}
         isPending={toggle.isPending}

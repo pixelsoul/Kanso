@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 
-type AuthCardProps = { title: string; footer: ReactNode; children: ReactNode }
+type AuthCardProps = { title: string; footer?: ReactNode; children: ReactNode }
 
 export function AuthCard({ title, footer, children }: AuthCardProps) {
   return (
@@ -12,7 +12,7 @@ export function AuthCard({ title, footer, children }: AuthCardProps) {
         </CardTitle>
       </CardHeader>
       <CardContent>{children}</CardContent>
-      <CardFooter>{footer}</CardFooter>
+      {footer && <CardFooter>{footer}</CardFooter>}
     </Card>
   )
 }

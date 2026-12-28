@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { PageSkeleton } from "@/components/shared/page-skeleton"
+import { UnconfirmedEmail } from "@/features/auth/components/unconfirmed-email"
 import { Greeting } from "@/features/projects/components/greeting"
 import { ProjectList } from "@/features/projects/components/project-list"
 import { listProjects } from "@/features/projects/queries"
@@ -27,6 +28,7 @@ async function Home() {
   return (
     <div className="grid grid-cols-1 gap-14 px-page py-8 sm:py-12">
       <Greeting name={user.name} hasProjects={projects.length > 0} />
+      <UnconfirmedEmail userId={user.id} />
       <TemplatesProvider templates={templates}>
         {favorites.length > 0 && <ProjectList key="favorites" projects={favorites} />}
         {others.length > 0 && <ProjectList key="others" projects={others} />}

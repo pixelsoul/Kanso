@@ -42,16 +42,34 @@ export const emailOutbox = pgTable(
     userId: text()
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    /** What it is about. People who left the project in the meantime don't get it. */
-    projectId: uuid()
-      .notNull()
-      .references(() => project.id, { onDelete: "cascade" }),
+    /** What it is about, if anything. People who left the project in the meantime don't get it. */
+    projectId: uuid().references(() => project.id, { onDelete: "cascade" }),
+    /** Where to, if that isn't the address of their account. */
+    address: text(),
     message: jsonb().$type<Message>().notNull(),
     attempts: integer().notNull().default(0),
     nextAttemptAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     /** Why the latest attempt failed. */
     error: text(),
+    /** After this it is no use any more, so it is thrown away. */
+    expiresAt: timestamp({ withTimezone: true })
+      .notNull()
+      .default(sql`now() + interval '3 days'`),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index().on(table.nextAttemptAt)],
 )
+
+/**
+ * The link that shows an address is someone's own. Each person has at most one. For another address
+ * than that of their account, opening it changes their address.
+ */
+export const emailConfirmation = pgTable("email_confirmation", {
+  userId: text()
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  email: text().notNull(),
+  token: text().notNull().unique(),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+  ...timestamps,
+})

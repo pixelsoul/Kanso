@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, isNotNull, lt, lte, sql } from "drizzle-orm"
+import { and, asc, eq, gt, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm"
 import { db, type Transaction } from "@/db"
 import { emailOutbox, projectMember, user } from "@/db/schema"
 
@@ -6,7 +6,10 @@ import { emailOutbox, projectMember, user } from "@/db/schema"
 export const MAX_ATTEMPTS = 6
 const nextAttempt = sql`now() + interval '1 minute' * power(5, ${emailOutbox.attempts})`
 
-type NewEmail = Pick<typeof emailOutbox.$inferInsert, "userId" | "projectId" | "message">
+type NewEmail = Pick<
+  typeof emailOutbox.$inferInsert,
+  "userId" | "projectId" | "address" | "message" | "expiresAt"
+>
 
 /** Do it in the transaction of the change, so nobody is told about something that didn't happen. */
 export async function queueEmails(tx: Transaction, emails: NewEmail[]) {
@@ -17,10 +20,14 @@ export async function queueEmails(tx: Transaction, emails: NewEmail[]) {
 export async function takeNextEmail() {
   return db.transaction(async (tx) => {
     const [next] = await tx
-      .select({ id: emailOutbox.id, message: emailOutbox.message, to: user.email })
+      .select({
+        id: emailOutbox.id,
+        message: emailOutbox.message,
+        to: sql<string>`coalesce(${emailOutbox.address}, ${user.email})`,
+      })
       .from(emailOutbox)
       .innerJoin(user, eq(user.id, emailOutbox.userId))
-      .innerJoin(
+      .leftJoin(
         projectMember,
         and(
           eq(projectMember.projectId, emailOutbox.projectId),
@@ -28,7 +35,12 @@ export async function takeNextEmail() {
         ),
       )
       .where(
-        and(lte(emailOutbox.nextAttemptAt, sql`now()`), lt(emailOutbox.attempts, MAX_ATTEMPTS)),
+        and(
+          or(isNull(emailOutbox.projectId), isNotNull(projectMember.userId)),
+          gt(emailOutbox.expiresAt, sql`now()`),
+          lte(emailOutbox.nextAttemptAt, sql`now()`),
+          lt(emailOutbox.attempts, MAX_ATTEMPTS),
+        ),
       )
       .orderBy(asc(emailOutbox.nextAttemptAt), asc(emailOutbox.id))
       .limit(1)
@@ -50,9 +62,8 @@ export async function noteFailure(id: number, error: string) {
   await db.update(emailOutbox).set({ error }).where(eq(emailOutbox.id, id))
 }
 
-/** After a few days, what an email says is old news. */
 export async function removeOldEmails() {
-  await db.delete(emailOutbox).where(lt(emailOutbox.createdAt, sql`now() - interval '3 days'`))
+  await db.delete(emailOutbox).where(lte(emailOutbox.expiresAt, sql`now()`))
 }
 
 /** For when what was wrong may have been fixed. */

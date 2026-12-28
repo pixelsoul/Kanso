@@ -19,7 +19,9 @@ export default function SignInPage() {
     >
       <div className="grid gap-6">
         <SignInForm />
-        <ForgotPassword />
+        <Suspense>
+          <ForgotPassword />
+        </Suspense>
       </div>
     </AuthCard>
   )

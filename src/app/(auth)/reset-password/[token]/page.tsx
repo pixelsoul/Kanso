@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Suspense } from "react"
 import { AuthCard } from "@/features/auth/components/auth-card"
 import { ResetPasswordForm } from "@/features/auth/components/reset-password-form"
+import { isEmailOn } from "@/features/email/queries"
 import { findResetPerson } from "@/features/people/queries"
 
 type Props = PageProps<"/reset-password/[token]">
@@ -32,11 +33,18 @@ async function ResetPassword({ params }: Pick<Props, "params">) {
   )
 
   if (!person) {
+    const sendsEmail = await isEmailOn()
     return (
       <AuthCard title="This reset link doesn't work any more" footer={footer}>
         <p className="text-muted-foreground">
-          It may have expired or been used already. Ask the person who runs this server for a new
-          one.
+          It may have expired or been used already.{" "}
+          {sendsEmail ? (
+            <Link href="/forgot-password" className="underline underline-offset-4">
+              Get a new one
+            </Link>
+          ) : (
+            "Ask the person who runs this server for a new one."
+          )}
         </p>
       </AuthCard>
     )

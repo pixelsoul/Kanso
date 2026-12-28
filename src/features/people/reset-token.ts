@@ -9,8 +9,9 @@ const IDENTIFIER_PREFIX = "reset-password:"
 
 export const resetIdentifier = (token: string) => IDENTIFIER_PREFIX + token
 
-export const resetUrl = (token: string, appUrl: string) =>
-  new URL(`/reset-password/${token}`, appUrl).href
+export const resetPath = (token: string) => `/reset-password/${token}`
+
+export const resetUrl = (token: string, appUrl: string) => new URL(resetPath(token), appUrl).href
 
 export function newResetToken() {
   const token = randomBytes(32).toString("base64url")
