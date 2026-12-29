@@ -348,6 +348,6 @@ you write code, so we can agree on it first. This is a hobby project, so an answ
 Work happens on the `dev` branch, so start from it and send pull requests to it. `main` holds the
 latest release. Each push runs the linter, type check and tests, and builds the Docker image.
 
-## License and thanks
+## License
 
 [MIT](LICENSE). Built with Next.js, Tailwind CSS, shadcn/ui, Better Auth, Drizzle and PostgreSQL.
