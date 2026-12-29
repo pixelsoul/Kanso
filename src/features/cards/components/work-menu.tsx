@@ -11,6 +11,7 @@ import { useToday } from "@/hooks/use-today"
 import { cn } from "@/lib/utils"
 import { markCardsSeen } from "../actions"
 import type { CardListItem } from "../queries"
+import { WorkCount } from "./work-count"
 import { WorkIcon } from "./work-icon"
 import { YourWork } from "./your-work"
 
@@ -31,6 +32,13 @@ export function WorkMenu({ cards, variant = "icon" }: WorkMenuProps) {
   const unseen = cards.filter((card) => card.isNew)
   const overdue = cards.filter((card) => today && card.dueDate && card.dueDate < today).length
   const isRow = variant === "row"
+  const name = [
+    "Your work",
+    overdue > 0 && `${overdue} overdue`,
+    unseen.length > 0 && `${unseen.length} new`,
+  ]
+    .filter(Boolean)
+    .join(", ")
 
   function changeOpen(open: boolean) {
     setIsOpen(open)
@@ -42,20 +50,24 @@ export function WorkMenu({ cards, variant = "icon" }: WorkMenuProps) {
 
   return (
     <Popover open={isOpen} onOpenChange={changeOpen}>
-      <Hint text="Your work" side={isRow ? "right" : "bottom"} onlyIfCut={isRow}>
+      <Hint text={name} side={isRow ? "right" : "bottom"} onlyIfCut={isRow}>
         <PopoverTrigger asChild>
           <button
             type="button"
+            aria-label={name}
             className={
               isRow
                 ? cn(NAV_ROW, "aria-expanded:bg-muted aria-expanded:text-foreground")
                 : buttonVariants({ variant: "ghost", size: "icon" })
             }
           >
-            <WorkIcon overdue={overdue} hasNew={unseen.length > 0} />
-            <span className={isRow ? NAV_LABEL : "sr-only"}>Your work</span>
-            {overdue > 0 && <span className="sr-only">, {overdue} overdue</span>}
-            {unseen.length > 0 && <span className="sr-only">, {unseen.length} new</span>}
+            <WorkIcon overdue={overdue} unseen={unseen.length} isRow={isRow} />
+            {isRow && (
+              <>
+                <span className={NAV_LABEL}>Your work</span>
+                <WorkCount overdue={overdue} unseen={unseen.length} />
+              </>
+            )}
           </button>
         </PopoverTrigger>
       </Hint>
