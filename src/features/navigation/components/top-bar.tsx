@@ -3,6 +3,7 @@ import { UserMenu } from "@/features/auth/components/user-menu"
 import { loadCurrentUser } from "@/features/avatars/load-current-user"
 import { WorkMenu } from "@/features/cards/components/work-menu"
 import { listAssignedCards } from "@/features/cards/queries"
+import { SearchIconButton } from "@/features/search/components/search-button"
 import { HomeLink } from "./home-link"
 import { NavDrawer } from "./nav-drawer"
 
@@ -25,6 +26,7 @@ async function UserButtons() {
   const user = await loadCurrentUser()
   return (
     <div className="flex items-center gap-2">
+      <SearchIconButton />
       <WorkMenu cards={await listAssignedCards(user.id)} />
       <UserMenu user={user} />
     </div>

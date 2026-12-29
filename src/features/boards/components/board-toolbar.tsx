@@ -1,6 +1,6 @@
 "use client"
 
-import { Search, X } from "lucide-react"
+import { ListFilter, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { PrioritySelect } from "@/features/cards/components/priority-select"
@@ -14,12 +14,12 @@ export function BoardToolbar({ filter, onFilterChange }: BoardToolbarProps) {
 
   return (
     <div role="search" className="flex flex-wrap items-center gap-3">
-      <div className="relative w-full sm:w-72">
-        <Search className="absolute top-3 left-3 size-4 text-muted-foreground" />
+      <div className="relative w-full sm:w-56">
+        <ListFilter className="absolute top-3 left-3 size-4 text-muted-foreground" />
         <Input
           type="search"
-          aria-label="Search cards"
-          placeholder="Search cards"
+          aria-label="Filter cards"
+          placeholder="Filter cards"
           className="pl-9"
           value={filter.text}
           onChange={(event) => change({ text: event.target.value })}

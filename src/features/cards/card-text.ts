@@ -14,7 +14,7 @@ export const containsText = (text: string) =>
   )
 
 /** Like `includesText`, but in the database. */
-function contains(column: AnyColumn, text: string) {
+export function contains(column: AnyColumn, text: string) {
   const words = toSearchText(text)
   if (!words) return sql`strpos(${column}, ${text}) > 0`
   return sql`strpos(translate(lower(${column}), ${MARKUP}, ''), ${words}) > 0`

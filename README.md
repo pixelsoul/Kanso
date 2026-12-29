@@ -43,6 +43,13 @@ In a project's **Settings**, an admin can create an invite link under **Members*
 people. It works for 7 days, starts with `APP_URL`, and lets anyone who has it join. People without
 an account can create one on the way, unless `DISABLE_SIGNUPS` is `true`.
 
+## Search
+
+**Search** in the sidebar, or Ctrl+K (Cmd+K on a Mac) on any page, finds cards, boards and projects you
+are a member of. It looks in titles, descriptions and card codes such as SHOP-12, and lists archived
+cards last. Before you type, it shows what you viewed last in this browser. To narrow down one board,
+use **Filter cards** at its top.
+
 ## Formatted text
 
 Descriptions and comments can have headings, lists, links and code snippets with colors. Click the text

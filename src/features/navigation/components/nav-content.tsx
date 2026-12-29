@@ -5,6 +5,7 @@ import { WorkMenu } from "@/features/cards/components/work-menu"
 import { listAssignedCards } from "@/features/cards/queries"
 import { isServerAdmin } from "@/features/projects/access"
 import { listNavProjects } from "@/features/projects/queries"
+import { SearchRowButton } from "@/features/search/components/search-button"
 import { ThemePicker } from "@/features/theme/components/theme-picker"
 import { NAV_LABEL } from "../nav-row"
 import { NavLink } from "./nav-link"
@@ -22,9 +23,12 @@ export async function NavContent() {
   return (
     <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col">
       <div className="relative grid min-h-0 flex-1 grid-cols-1 content-start gap-1 overflow-y-auto p-3">
+        {/* Not in the drawer, like "Your work" below: phones have both in the top bar. */}
+        <div className="mb-3 hidden lg:block">
+          <SearchRowButton />
+        </div>
         <NavLink href="/" icon={<House />} label="Home" />
         <NavLink href="/calendar" icon={<CalendarDays />} label="Calendar" />
-        {/* Not in the drawer: phones have it in the top bar, where its number is always in view. */}
         <div className="hidden lg:block">
           <WorkMenu cards={assignedCards} variant="row" />
         </div>
