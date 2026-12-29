@@ -1,8 +1,36 @@
 # Kanso
 
-A self-hosted Kanban board. Projects hold boards, and every board in a project shares its labels.
+A calm Kanban board that you host yourself, for your own projects or a small team.
 
-Built with Next.js, Tailwind CSS, shadcn/ui, Better Auth, Drizzle and PostgreSQL.
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/board-light.webp">
+  <img alt="A board with columns, and cards with labels, due dates and assignees" src="docs/images/board-dark.webp">
+</picture>
+
+> [!NOTE]
+> Kanso is an early version and a hobby project. It has automated tests, but things can still
+> change, and nobody outside the project has reviewed its security. Keep
+> [backups](#run-it-with-docker), and read [SECURITY.md](SECURITY.md) before you put it on the internet.
+
+## What it does
+
+- **Boards** you arrange by dragging, with colored columns, labels, priorities, due dates and subtasks
+- **Cards** with formatted text, code snippets, comments and attached files
+- **Projects** that hold boards with the same labels, shared through an invite link, with a log of who
+  did what
+- **[Search](#search)** across everything with Ctrl+K, and [right-click menus](#right-click-menus)
+- **[Calendar](#calendar)** of all due dates, which your own calendar app can subscribe to
+- **[Automations](#automations)**, such as "when a card moves to Review, assign it to Anna"
+- **[Statistics](#statistics)**, [board templates](#board-templates), an [archive](#archive), and
+  [export and import](#export-and-import)
+- **[Email](#email)** notifications through your own mail server, if you want them
+- **[AI apps](#ai-apps)** such as Claude can work with your boards, if you let them
+- **Themes**, each light and dark
+
+| | |
+| --- | --- |
+| ![An open card with its description, subtasks and details](docs/images/card.webp) | ![The calendar with due dates](docs/images/calendar.webp) |
+| ![Search results for "repair"](docs/images/search.webp) | <picture><source media="(prefers-color-scheme: light)" srcset="docs/images/board-dark.webp"><img alt="The same board in the other mode" src="docs/images/board-light.webp"></picture> |
 
 ## Run it with Docker
 
@@ -311,3 +339,15 @@ the outbox; `src/features/email/worker.ts` sends them.
 
 Good to know: the board page loads its cards in full, so cards open instantly. If boards grow to
 thousands of cards, move descriptions and comments into their own query.
+
+## Contribute
+
+Bug reports and ideas are welcome as issues. For anything bigger than a small fix, open an issue before
+you write code, so we can agree on it first. This is a hobby project, so an answer can take a while.
+
+Work happens on the `dev` branch, so start from it and send pull requests to it. `main` holds the
+latest release. Each push runs the linter, type check and tests, and builds the Docker image.
+
+## License and thanks
+
+[MIT](LICENSE). Built with Next.js, Tailwind CSS, shadcn/ui, Better Auth, Drizzle and PostgreSQL.

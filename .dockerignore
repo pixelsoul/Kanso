@@ -6,3 +6,5 @@ node_modules
 tests
 .dev-db
 uploads
+docs
+.github
