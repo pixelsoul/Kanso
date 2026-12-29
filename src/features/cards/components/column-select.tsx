@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useBoard } from "@/features/boards/components/board-context"
+import { useBoard, type ColumnSummary } from "@/features/boards/components/board-context"
 import { LABEL_COLOR_CLASSES } from "@/features/labels/colors"
 import { useAction } from "@/hooks/use-action"
 import { cn } from "@/lib/utils"
@@ -30,17 +30,23 @@ export function ColumnSelect({ cardId, columnId }: { cardId: string; columnId: s
       <SelectContent>
         {columns.map((column) => (
           <SelectItem key={column.id} value={column.id}>
-            <span
-              aria-hidden
-              className={cn(
-                "h-4 w-1 shrink-0 rounded-full",
-                LABEL_COLOR_CLASSES[column.color].swatch,
-              )}
-            />
-            {column.name}
+            <ColumnName column={column} />
           </SelectItem>
         ))}
       </SelectContent>
     </Select>
+  )
+}
+
+/** With its color, as at the top of the column. */
+export function ColumnName({ column }: { column: ColumnSummary }) {
+  return (
+    <>
+      <span
+        aria-hidden
+        className={cn("h-4 w-1 shrink-0 rounded-full", LABEL_COLOR_CLASSES[column.color].swatch)}
+      />
+      {column.name}
+    </>
   )
 }

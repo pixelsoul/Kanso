@@ -5,9 +5,10 @@ export type BoardExtras = Pick<BoardContextValue, "defaultAssigneeId" | "maxFile
 
 /** What cards need to know of their board. */
 export const toBoardContext = (
-  { project, columns, showDescriptions }: BoardSetup,
+  { id, project, columns, showDescriptions }: BoardSetup,
   extras: BoardExtras,
 ): BoardContextValue => ({
+  boardId: id,
   projectId: project.id,
   projectKey: project.key,
   labels: project.labels,

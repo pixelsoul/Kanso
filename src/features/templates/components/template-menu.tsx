@@ -2,7 +2,7 @@
 
 import { Users } from "lucide-react"
 import { ManageMenu } from "@/components/shared/manage-menu"
-import { DropdownMenuCheckboxItem } from "@/components/ui/dropdown-menu"
+import { MenuCheckboxItem } from "@/components/shared/menu-parts"
 import { useAction } from "@/hooks/use-action"
 import { deleteTemplate, updateTemplate } from "../actions"
 import type { TemplateData } from "../queries"
@@ -21,12 +21,12 @@ export function TemplateMenu({ template }: { template: TemplateData }) {
       onRename={(name, close) => update.run({ templateId, name }, { onSuccess: close })}
       onDelete={() => remove.run({ templateId })}
     >
-      <DropdownMenuCheckboxItem
+      <MenuCheckboxItem
         checked={template.isShared}
         onCheckedChange={(isShared) => update.run({ templateId, isShared })}
       >
         <Users /> Share with everyone
-      </DropdownMenuCheckboxItem>
+      </MenuCheckboxItem>
     </ManageMenu>
   )
 }

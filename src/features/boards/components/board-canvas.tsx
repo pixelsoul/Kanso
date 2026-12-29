@@ -6,7 +6,7 @@ import { QuickAdd } from "@/components/shared/quick-add"
 import { CardTile } from "@/features/cards/components/card-tile"
 import { createColumn } from "@/features/columns/actions"
 import { BoardColumn } from "@/features/columns/components/board-column"
-import { ColumnFrame } from "@/features/columns/components/column-frame"
+import { ColumnFrame, ColumnHeader } from "@/features/columns/components/column-frame"
 import { useAction } from "@/hooks/use-action"
 import { boardCollision } from "../collision"
 import type { BoardColumnData } from "../queries"
@@ -51,7 +51,7 @@ export function BoardCanvas({
 
 function DragPreview({ id, columns }: { id: string; columns: BoardColumnData[] }) {
   const column = columns.find((candidate) => candidate.id === id)
-  if (column) return <ColumnFrame column={column} />
+  if (column) return <ColumnFrame header={<ColumnHeader column={column} />} />
 
   const parent = columns.find((candidate) => candidate.cards.some((card) => card.id === id))
   const card = parent?.cards.find((candidate) => candidate.id === id)

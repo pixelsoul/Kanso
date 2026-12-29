@@ -11,7 +11,7 @@ import { NewCard } from "@/features/cards/components/new-card"
 import { NewCardForm } from "@/features/cards/components/new-card-form"
 import { SortableCard } from "@/features/cards/components/sortable-card"
 import { cn } from "@/lib/utils"
-import { ColumnFrame } from "./column-frame"
+import { ColumnFrame, ColumnHeader } from "./column-frame"
 import { ColumnMenu } from "./column-menu"
 
 type BoardColumnProps = { column: BoardColumnData; onOpenCard: (cardId: string) => void }
@@ -43,37 +43,46 @@ export function BoardColumn({ column, onOpenCard }: BoardColumnProps) {
       className={cn("flex max-h-full shrink-0", isDragging && "opacity-40")}
     >
       <ColumnFrame
-        column={column}
-        dragHandle={
-          <Hint text="Drag to move">
-            <Button
-              ref={setActivatorNodeRef}
-              variant="ghost"
-              size="icon-xs"
-              className="-ml-1 cursor-grab text-muted-foreground"
-              {...attributes}
-              {...listeners}
-              aria-label={`Move column ${column.name}`}
-            >
-              <GripVertical />
-            </Button>
-          </Hint>
-        }
-        actions={
-          <>
-            <Hint text="Add card">
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={`Add card to the top of ${column.name}`}
-                disabled={isAddingOnTop}
-                onClick={addOnTop}
-              >
-                <Plus />
-              </Button>
-            </Hint>
-            <ColumnMenu column={column} />
-          </>
+        header={
+          <ColumnMenu
+            column={column}
+            area={(menuButton) => (
+              <ColumnHeader
+                column={column}
+                dragHandle={
+                  <Hint text="Drag to move">
+                    <Button
+                      ref={setActivatorNodeRef}
+                      variant="ghost"
+                      size="icon-xs"
+                      className="-ml-1 cursor-grab text-muted-foreground"
+                      {...attributes}
+                      {...listeners}
+                      aria-label={`Move column ${column.name}`}
+                    >
+                      <GripVertical />
+                    </Button>
+                  </Hint>
+                }
+                actions={
+                  <>
+                    <Hint text="Add card">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Add card to the top of ${column.name}`}
+                        disabled={isAddingOnTop}
+                        onClick={addOnTop}
+                      >
+                        <Plus />
+                      </Button>
+                    </Hint>
+                    {menuButton}
+                  </>
+                }
+              />
+            )}
+          />
         }
       >
         {isAddingOnTop && (

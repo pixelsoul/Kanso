@@ -1,18 +1,20 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ComponentProps } from "react"
 import { Archive, CircleCheck } from "lucide-react"
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { ManageMenu } from "@/components/shared/manage-menu"
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
+import { MenuItem } from "@/components/shared/menu-parts"
 import type { BoardColumnData } from "@/features/boards/queries"
 import { archiveColumn } from "@/features/cards/actions"
 import { useAction } from "@/hooks/use-action"
 import { deleteColumn, updateColumn } from "../actions"
 import { ColumnColorMenu } from "./column-color-menu"
 
-export function ColumnMenu({ column }: { column: BoardColumnData }) {
+type ColumnMenuProps = { column: BoardColumnData } & Pick<ComponentProps<typeof ManageMenu>, "area">
+
+export function ColumnMenu({ column, area }: ColumnMenuProps) {
   const update = useAction(updateColumn)
   const remove = useAction(deleteColumn)
   const archive = useAction(archiveColumn)
@@ -28,20 +30,18 @@ export function ColumnMenu({ column }: { column: BoardColumnData }) {
         isRenaming={update.isPending}
         onRename={(name, close) => update.run({ columnId, name }, { onSuccess: close })}
         onDelete={() => remove.run({ columnId })}
+        area={area}
       >
         <ColumnColorMenu
           value={column.color}
           onChange={(color) => update.run({ columnId, color })}
         />
-        <DropdownMenuItem onSelect={() => update.run({ columnId, isDone: !column.isDone })}>
+        <MenuItem onSelect={() => update.run({ columnId, isDone: !column.isDone })}>
           <CircleCheck /> {column.isDone ? "Unmark as done" : "Mark as done"}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          disabled={column.cards.length === 0}
-          onSelect={() => setIsArchiving(true)}
-        >
+        </MenuItem>
+        <MenuItem disabled={column.cards.length === 0} onSelect={() => setIsArchiving(true)}>
           <Archive /> Archive all cards
-        </DropdownMenuItem>
+        </MenuItem>
       </ManageMenu>
       <ConfirmDialog
         open={isArchiving}

@@ -56,7 +56,7 @@ export function AssigneeSelect({ value, onChange, compact }: AssigneeSelectProps
   )
 }
 
-function Member({ member }: { member: AvatarUser }) {
+export function Member({ member }: { member: AvatarUser }) {
   return (
     <span className="flex min-w-0 items-center gap-1.5">
       <UserAvatar user={member} className="size-5 text-[0.5625rem]" />

@@ -50,6 +50,11 @@ are a member of. It looks in titles, descriptions and card codes such as SHOP-12
 cards last. Before you type, it shows what you viewed last in this browser. To narrow down one board,
 use **Filter cards** at its top.
 
+## Right-click menus
+
+On a computer, right-click a card to move, assign, label, archive or delete it without opening it, or a
+column's header for the same options as its "…" button.
+
 ## Formatted text
 
 Descriptions and comments can have headings, lists, links and code snippets with colors. Click the text

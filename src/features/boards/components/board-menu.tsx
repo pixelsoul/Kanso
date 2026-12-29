@@ -13,7 +13,7 @@ import {
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ManageMenu } from "@/components/shared/manage-menu"
-import { DropdownMenuCheckboxItem, DropdownMenuItem } from "@/components/ui/dropdown-menu"
+import { MenuCheckboxItem, MenuItem } from "@/components/shared/menu-parts"
 import { activityPath } from "@/features/activity/filter"
 import { archivePath } from "@/features/archive/archive-path"
 import { automationsPath } from "@/features/automations/automations-path"
@@ -54,38 +54,38 @@ export function BoardMenu({ board, templates }: BoardMenuProps) {
           )
         }
       >
-        <DropdownMenuCheckboxItem
+        <MenuCheckboxItem
           checked={board.showDescriptions}
           onCheckedChange={(showDescriptions) => update.run({ boardId, showDescriptions })}
         >
           <AlignLeft /> Show descriptions
-        </DropdownMenuCheckboxItem>
-        <DropdownMenuItem asChild>
+        </MenuCheckboxItem>
+        <MenuItem asChild>
           <Link href={automationsPath(boardId)}>
             <Zap /> Automations
           </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
+        </MenuItem>
+        <MenuItem asChild>
           <Link href={archivePath(boardId)}>
             <Archive /> Archive
           </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
+        </MenuItem>
+        <MenuItem asChild>
           <Link href={statisticsPath(board.project.id, boardId)}>
             <ChartColumn /> Statistics
           </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
+        </MenuItem>
+        <MenuItem asChild>
           <Link href={activityPath(board.project.id, { boardId })}>
             <History /> Activity
           </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => setIsSavingTemplate(true)}>
+        </MenuItem>
+        <MenuItem onSelect={() => setIsSavingTemplate(true)}>
           <LayoutTemplate /> Save as template
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => setIsExporting(true)}>
+        </MenuItem>
+        <MenuItem onSelect={() => setIsExporting(true)}>
           <Download /> Export
-        </DropdownMenuItem>
+        </MenuItem>
       </ManageMenu>
       {isSavingTemplate && (
         <SaveTemplateDialog

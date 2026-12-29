@@ -5,6 +5,7 @@ import { Copy } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { copyText } from "@/lib/copy-text"
 
 type CopyFieldProps = {
   label: string
@@ -19,13 +20,8 @@ export function CopyField({ label, value, kind = "Link" }: CopyFieldProps) {
 
   async function copy() {
     input.current?.select()
-    try {
-      await navigator.clipboard.writeText(value)
-      toast.success(`${kind} copied.`)
-    } catch {
-      // Browsers only allow copying on https or localhost, and home servers often use plain http.
-      toast.info(`${kind} selected. Copy it with Ctrl+C or Cmd+C.`)
-    }
+    if (await copyText(value)) toast.success(`${kind} copied.`)
+    else toast.info(`${kind} selected. Copy it with Ctrl+C or Cmd+C.`)
   }
 
   return (
